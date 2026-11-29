@@ -1,58 +1,133 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f8f7f3">
-  <meta name="description" content="Dredd Xyz, Backend-разработчик из России. Живые примеры работ на Python и Solidity, резюме и контакты.">
-  <title>Dredd Xyz — Backend-разработчик</title>
-  <link rel="stylesheet" href="/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e1012">
+  <meta name="description" content="Независимая Web3-микростудия. Anchor Counter Lab на Rust, тестирование состояния аккаунтов Solana и избранные backend-проекты.">
+  <meta property="og:title" content="Dredd Xyz — разработчик на Rust и Solana">
+  <meta property="og:description" content="Независимая Web3-микростудия. Anchor Counter Lab на Rust, тестирование состояния аккаунтов Solana и избранные backend-проекты.">
+  <meta property="og:image" content="https://dreddxyz.github.io/previews/anchor-counter.webp">
+  <link rel="canonical" href="https://dreddxyz.github.io/ru/">
   <link rel="alternate" hreflang="en" href="https://dreddxyz.github.io/">
   <link rel="alternate" hreflang="ru" href="https://dreddxyz.github.io/ru/">
   <link rel="alternate" hreflang="x-default" href="https://dreddxyz.github.io/">
+  <link rel="stylesheet" href="/style.css">
+  <title>Dredd Xyz — разработчик на Rust и Solana</title>
 </head>
 <body>
-<a class="skip" href="#work">К проектам</a>
-<div class="page">
-<header class="mast">
-  <a class="signature" href="./" aria-label="Dredd Xyz, главная">dx<span>.</span></a>
-  <div class="mast-links">
-    <nav aria-label="Разделы"><a href="#contact">Контакты</a></nav>
-    <nav class="languages" aria-label="Язык сайта"><a lang="en" hreflang="en" href="/" aria-label="English">EN</a><a lang="ru" hreflang="ru" href="/ru/" aria-current="page" aria-label="Русский">RU</a></nav>
+  <a class="skip" href="#main">К содержимому</a>
+  <div class="dark">
+    <header class="mast wrap">
+      <a class="signature" href="/ru/" aria-label="Dredd Xyz, главная"><span class="sig-mark" aria-hidden="true">dx</span>Dredd Xyz</a>
+      <nav class="nav" aria-label="Главное меню">
+        <a href="#work">Проекты</a>
+        <a href="/resume.pdf">Резюме</a>
+        <a href="#contact">Контакты</a>
+      </nav>
+      <div class="langs"><a href="/" hreflang="en" lang="en">EN</a><span aria-hidden="true">/</span><a href="/ru/" hreflang="ru" lang="ru" aria-current="page">RU</a></div>
+    </header>
   </div>
-</header>
-<main>
-<section class="intro" aria-labelledby="name">
-  <div class="intro-title">
-    <p class="location">Backend-разработчик <span>·</span> Россия</p>
-    <h1 id="name">Dredd <em>Xyz</em></h1>
-  </div>
-  <div class="intro-copy">
-    <p class="statement">Разрабатываю инструменты на Python и смарт-контракты на Solidity. Сейчас работаю над Business Scanner AI для анализа сайтов компаний.</p>
-    <div class="actions"><a class="primary" href="https://t.me/dreddxyz">Написать в Telegram</a><a class="text-link" href="/resume.pdf">Резюме в PDF</a></div>
-  </div>
-</section>
-<section id="work"><div class="section-head"><h2>Проекты</h2><a class="text-link" href="https://github.com/dreddxyz">Профиль на GitHub</a></div>
-  <article class="project-entry">
-    <a class="project-preview" href="https://dreddxyz.github.io/spread-desk/?lang=ru" aria-label="Открыть Spread Desk"><img src="/previews/spread-desk.webp" alt="" width="480" height="300" decoding="async"></a>
-    <div><small>JavaScript / Node.js</small><h3>Spread Desk</h3><p>Сравните предложения покупки и продажи USDT за рубли и посмотрите, как комиссии меняют спред. Демо работает на вымышленных котировках.</p><div class="links"><a href="https://dreddxyz.github.io/spread-desk/?lang=ru">Открыть демо</a> <a href="https://github.com/dreddxyz/spread-desk">GitHub</a></div></div>
-  </article>
-  <article class="project-entry">
-    <a class="project-preview" href="https://dreddxyz.github.io/patchbay-atlas/" aria-label="Открыть Patchbay Atlas"><img src="/previews/patchbay-atlas.webp" alt="" width="480" height="300" decoding="async"></a>
-    <div><small>PyTorch / Qdrant</small><h3>Patchbay Atlas</h3><p>По описанию проблемы со студийным звуком сервис подбирает карточку с решением. В демо можно сравнить поиск по словам и по смыслу на 24 запросах.</p><div class="links"><a href="https://dreddxyz.github.io/patchbay-atlas/">Открыть демо</a> <a href="https://github.com/dreddxyz/patchbay-atlas">GitHub</a></div></div>
-  </article>
-  <article class="project-entry">
-    <a class="project-preview" href="https://dreddxyz.github.io/doorlist-qa/" aria-label="Открыть Doorlist QA"><img src="/previews/doorlist-qa.webp" alt="" width="480" height="300" decoding="async"></a>
-    <div><small>pytest / Playwright / Selenium</small><h3>Doorlist QA</h3><p>Шесть автотестов проверяют кассу, в том числе одновременную покупку последнего билета. Результаты доступны в отчёте и Telegram.</p><div class="links"><a href="https://dreddxyz.github.io/doorlist-qa/">Отчёт</a> <a href="https://github.com/dreddxyz/doorlist-qa">GitHub</a> <a href="https://t.me/DoorListQABot">Telegram-бот</a></div></div>
-  </article>
-  <article class="project-entry">
-    <a class="project-preview" href="https://dreddxyz.github.io/secure-vault/" aria-label="Открыть Vault Replay"><img src="/previews/secure-vault.webp" alt="" width="480" height="300" decoding="async"></a>
-    <div><small>Solidity / Foundry</small><h3>Vault Replay</h3><p>Что произойдёт с выплатой ETH, если пополнить контракт в середине срока? Пошаговое демо сравнивает два графика и выгружает тест для Foundry.</p><div class="links"><a href="https://dreddxyz.github.io/secure-vault/">Открыть демо</a> <a href="https://github.com/dreddxyz/secure-vault">GitHub</a></div></div>
-  </article>
-  <article class="project-entry">
-    <a class="project-preview" href="https://business-scanner-ai.livelycaramel4.chatgpt.site/" aria-label="Открыть Business Scanner AI"><img src="/previews/business-scanner.webp" alt="" width="480" height="300" decoding="async"></a>
-    <div><small>Python / SQLite</small><h3>Business Scanner AI</h3><p>Мой текущий проект. Инструмент анализирует публичную страницу компании, собирает замечания в HTML-отчёт и сохраняет историю проверок.</p><div class="links"><a href="https://business-scanner-ai.livelycaramel4.chatgpt.site/">Сайт проекта</a></div></div>
-  </article>
-</section>
-</main>
-<footer id="contact"><h2>Обсудим задачу?</h2><p>Можно прислать пример исходных данных и описать, что хочется получить.</p><div class="contacts"><a href="https://t.me/dreddxyz">@dreddxyz</a><a href="mailto:yabhiel@yandex.ru">yabhiel@yandex.ru</a></div><div class="footline"><span>Dredd Xyz</span><a href="/resume.pdf">Скачать резюме</a></div></footer>
-</div></body></html>
+  <main id="main">
+    <section class="hero dark" aria-labelledby="intro">
+      <div class="hero-body wrap">
+        <div class="hero-copy">
+          <p class="eyebrow mint">Независимая Web3-микростудия</p>
+          <h1 id="intro">Rust и Anchor<br><em>для Solana.</em></h1>
+          <p class="lead">Я Dredd Xyz, backend-разработчик и основатель студии. Пишу программы на Rust для Solana и проверяю, как каждая инструкция меняет данные аккаунта.</p>
+          <div class="actions"><a class="button" href="#work">Anchor Counter Lab</a><a class="hero-link" href="/resume.pdf">Резюме (PDF)</a></div>
+        </div>
+        <figure class="hero-art">
+          <img src="/previews/anchor-counter.webp" width="1440" height="960" fetchpriority="high" alt="Механический счётчик показывает 42 — итоговое значение в тесте инструкции Anchor">
+          <figcaption><span>counter_lab</span><span>значение аккаунта <b>42</b></span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="feature wrap" id="work" aria-labelledby="feature-title">
+      <div class="feature-copy">
+        <p class="eyebrow accent">Главный проект</p>
+        <h2 id="feature-title">Anchor <br>Counter Lab<span class="period">.</span></h2>
+        <p>У каждого подписанта свой счётчик. Программа хранит значение по производному адресу (PDA). Четыре локальных теста проверяют прибавление, переполнение, сериализацию и запись результата через точку входа Anchor.</p>
+        <div class="actions"><a class="button ink" href="https://github.com/dreddxyz/anchor-counter-lab">Открыть репозиторий</a><a class="text-link" href="https://github.com/dreddxyz/anchor-counter-lab/blob/ddff99418142576e3a804c3c2a7fdcb2fdecab71/programs/counter-lab/tests/dispatch.rs">Посмотреть тест</a></div>
+      </div>
+      <div class="test-panel">
+        <div class="test-head"><span>tests/dispatch.rs</span><span>Rust</span></div>
+        <div class="trace" aria-label="Значение до и после increment"><div><span>До</span><b>41</b></div><div class="operation"><code>increment()</code><i></i></div><div><span>После</span><b>42</b></div></div>
+        <pre><code><span>assert_eq!</span>(saved.value, <strong>42</strong>);</code></pre>
+        <p class="test-result"><span aria-hidden="true">✓</span> 3 модульных теста и 1 тест инструкции прошли</p>
+      </div>
+    </section>
+    <section class="archive wrap" aria-labelledby="more"><div class="section-head"><h2 id="more">Другие проекты</h2><a class="text-link" href="https://github.com/dreddxyz">Профиль GitHub</a></div>
+      <div class="projects">
+          <article class="project-row">
+            <img src="/previews/secure-vault.webp" alt="" width="480" height="300" loading="lazy">
+            <div class="project-copy">
+              <p class="eyebrow">Solidity · Foundry</p>
+              <h3>Vault Replay</h3>
+              <p>Пошаговое демо выплаты ETH с экспортом сценария в тест Foundry.</p>
+            </div>
+            <div class="project-links">
+              <a href="https://dreddxyz.github.io/secure-vault/">Открыть демо</a>
+              <a href="https://github.com/dreddxyz/secure-vault">GitHub</a>
+            </div>
+          </article>
+          <article class="project-row">
+            <img src="/previews/doorlist-qa.webp" alt="" width="480" height="300" loading="lazy">
+            <div class="project-copy">
+              <p class="eyebrow">pytest · Playwright · Selenium</p>
+              <h3>Doorlist QA</h3>
+              <p>Шесть автотестов билетной кассы, включая одновременное бронирование последнего места.</p>
+            </div>
+            <div class="project-links">
+              <a href="https://dreddxyz.github.io/doorlist-qa/">Отчёт о тестах</a>
+              <a href="https://github.com/dreddxyz/doorlist-qa">GitHub</a><a href="https://t.me/DoorListQABot">Telegram-бот</a>
+            </div>
+          </article>
+          <article class="project-row">
+            <img src="/previews/spread-desk.webp" alt="" width="480" height="300" loading="lazy">
+            <div class="project-copy">
+              <p class="eyebrow">JavaScript · Node.js</p>
+              <h3>Spread Desk</h3>
+              <p>Симулятор котировок USDT/RUB на вымышленных данных показывает, как комиссии меняют спред.</p>
+            </div>
+            <div class="project-links">
+              <a href="https://dreddxyz.github.io/spread-desk/?lang=ru">Открыть демо</a>
+              <a href="https://github.com/dreddxyz/spread-desk">GitHub</a>
+            </div>
+          </article>
+          <article class="project-row">
+            <img src="/previews/patchbay-atlas.webp" alt="" width="480" height="300" loading="lazy">
+            <div class="project-copy">
+              <p class="eyebrow">PyTorch · Qdrant</p>
+              <h3>Patchbay Atlas</h3>
+              <p>Сравнение поиска по словам и по смыслу на 24 запросах о студийном звуке.</p>
+            </div>
+            <div class="project-links">
+              <a href="https://dreddxyz.github.io/patchbay-atlas/">Открыть демо</a>
+              <a href="https://github.com/dreddxyz/patchbay-atlas">GitHub</a>
+            </div>
+          </article>
+          <article class="project-row">
+            <img src="/previews/business-scanner.webp" alt="" width="480" height="300" loading="lazy">
+            <div class="project-copy">
+              <p class="eyebrow">Python · SQLite</p>
+              <h3>Business Scanner AI</h3>
+              <p>Анализ публичных страниц компаний с HTML-отчётом и историей проверок.</p>
+            </div>
+            <div class="project-links">
+              <a href="https://business-scanner-ai.livelycaramel4.chatgpt.site/">Сайт проекта</a>
+
+            </div>
+          </article>
+      </div>
+    </section>
+  </main>
+  <footer id="contact" class="dark"><div class="wrap">
+    <p class="eyebrow mint">Контакты</p>
+    <h2>Обсудим проект?</h2>
+    <p>Пришлите ссылку на репозиторий и расскажите, что хотите разработать или проверить.</p>
+    <a class="email" href="mailto:dreddxyz@gmail.com">dreddxyz@gmail.com</a>
+    <div class="footline"><span>Dredd Xyz</span><nav aria-label="Ссылки для связи"><a href="https://t.me/dreddxyz">Telegram</a><a href="https://x.com/dreddxyz">X</a><a href="https://github.com/dreddxyz">GitHub</a><a href="/resume.pdf">Резюме (PDF)</a></nav></div>
+  </div></footer>
+</body>
+</html>
