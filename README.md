@@ -1,3 +1,3 @@
 # Dredd Xyz
 
-[Портфолио и контакты](https://dreddxyz.github.io/)
+[Portfolio and contact details (English)](https://dreddxyz.github.io/) · [Портфолио и контакты (русский)](https://dreddxyz.github.io/ru/)
