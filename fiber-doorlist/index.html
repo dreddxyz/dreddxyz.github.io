@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A Fiber workshop pass from invoice to one-time entry. Watch a real Pudge testnet payment and try the guest and organizer screens.">
+  <title>Fiber Doorlist — Workshop check-in</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="preview.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap nav"><a class="brand" href="./"><i aria-hidden="true">F</i> Fiber Doorlist</a><a href="#preview">Try check-in</a></div></header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="project">
+      <div>
+        <p class="label">Workshop check-in</p>
+        <h1 id="project">Fiber <br>Doorlist</h1>
+        <p class="lede">A guest pays a Fiber invoice for a workshop seat. At the door, a volunteer checks the pass and sees whether the guest can enter.</p>
+        <a class="primary" href="#preview">Try a workshop pass</a>
+      </div>
+      <figure>
+        <video controls playsinline preload="metadata" width="1280" height="720" aria-label="Fiber Doorlist demonstration on Pudge testnet" src="demo.mp4"></video>
+        <figcaption><span>Pudge testnet · 26 sec · English captions</span><a href="demo.mp4">Open video</a></figcaption>
+      </figure>
+    </section>
+    <section id="preview" aria-labelledby="preview-title">
+      <p class="label">Interactive preview</p>
+      <h2 id="preview-title">Try both sides of the door</h2>
+      <p class="note">This walkthrough simulates a payment in your browser. The video above shows the same flow with two Fiber nodes and a real testnet invoice.</p>
+      <noscript>Enable JavaScript to try the walkthrough, or watch the video above.</noscript>
+      <div class="pair">
+        <article class="guest"><div class="stub">Guest pass <span>1 seat</span></div>
+          <div class="body"><h3>Fiber workshop</h3><p id="pass-status" role="status">Reserve a seat to get a sample invoice.</p>
+            <output id="code" hidden></output><button id="guest-action" type="button">Reserve pass</button></div>
+        </article>
+        <article class="desk"><div class="stub">Organizer desk</div>
+          <div class="body"><h3 id="decision" aria-live="polite">Check a pass</h3><p id="detail">Reserve the guest pass to start checking it.</p>
+            <button id="check" type="button" disabled>Check this pass</button></div>
+        </article>
+      </div>
+      <button type="button" id="reset" hidden>Reset walkthrough</button>
+    </section>
+    <section class="technical"><h2>What confirms entry?</h2>
+      <p>Each booking has its own invoice and pass code. The merchant checks the invoice on its Fiber node. Once the status is <strong>Paid</strong>, the organizer can record one admission. Checking the code again shows the original entry time.</p>
+    </section>
+  </main>
+  <footer><div class="wrap">Fiber Doorlist · Dredd Xyz</div></footer>
+</body>
+</html>
