@@ -9,39 +9,39 @@
   <script src="preview.js" defer></script>
 </head>
 <body>
-  <header><div class="wrap nav"><a class="brand" href="./"><i aria-hidden="true">F</i> Fiber Doorlist</a><a href="#preview">Try check-in</a></div></header>
+  <header><div class="wrap nav"><a class="brand" href="./"><i aria-hidden="true">F</i> Fiber Doorlist</a><nav aria-label="Navigation"><a href="#preview" data-ru="Проверка билета">Try check-in</a><div class="languages" role="group" aria-label="Language / Язык"><button type="button" lang="en" aria-pressed="true" data-lang="en">EN</button><button type="button" lang="ru" aria-pressed="false" data-lang="ru">RU</button></div></nav></div></header>
   <main class="wrap">
     <section class="hero" aria-labelledby="project">
       <div>
-        <p class="label">Workshop check-in</p>
+        <p class="label" data-ru="Вход на воркшоп">Workshop check-in</p>
         <h1 id="project">Fiber <br>Doorlist</h1>
-        <p class="lede">A guest pays a Fiber invoice for a workshop seat. At the door, a volunteer checks the pass and sees whether the guest can enter.</p>
-        <a class="primary" href="#preview">Try a workshop pass</a>
+        <p class="lede" data-ru="Гость оплачивает место на воркшопе через Fiber. На входе волонтёр проверяет билет и видит, можно ли пропустить гостя.">A guest pays a Fiber invoice for a workshop seat. At the door, a volunteer checks the pass and sees whether the guest can enter.</p>
+        <a class="primary" href="#preview" data-ru="Попробовать билет">Try a workshop pass</a>
       </div>
       <figure>
         <video controls playsinline preload="metadata" width="1280" height="720" aria-label="Fiber Doorlist demonstration on Pudge testnet" src="demo.mp4"></video>
-        <figcaption><span>Pudge testnet · 26 sec · English captions</span><a href="demo.mp4">Open video</a></figcaption>
+        <figcaption><span data-ru="Тестовая сеть Pudge · 26 секунд · английские субтитры">Pudge testnet · 26 sec · English captions</span><a href="demo.mp4" data-ru="Открыть видео">Open video</a></figcaption>
       </figure>
     </section>
     <section id="preview" aria-labelledby="preview-title">
-      <p class="label">Interactive preview</p>
-      <h2 id="preview-title">Try both sides of the door</h2>
-      <p class="note">This walkthrough simulates a payment in your browser. The video above shows the same flow with two Fiber nodes and a real testnet invoice.</p>
-      <noscript>Enable JavaScript to try the walkthrough, or watch the video above.</noscript>
+      <p class="label" data-ru="Интерактивное демо">Interactive preview</p>
+      <h2 id="preview-title" data-ru="Побудь гостем и организатором">Try both sides of the door</h2>
+      <p class="note" data-ru="В демо оплата имитируется в браузере. На видео тот же сценарий проходит через два узла Fiber с оплатой счёта в тестовой сети.">This walkthrough simulates a payment in your browser. The video above shows the same flow with two Fiber nodes and a real testnet invoice.</p>
+      <noscript>Enable JavaScript to try the walkthrough, or watch the video above. / Для демо включите JavaScript или посмотрите видео выше.</noscript>
       <div class="pair">
-        <article class="guest"><div class="stub">Guest pass <span>1 seat</span></div>
-          <div class="body"><h3>Fiber workshop</h3><p id="pass-status" role="status">Reserve a seat to get a sample invoice.</p>
+        <article class="guest"><div class="stub"><b data-ru="Билет гостя">Guest pass</b> <span data-ru="1 место">1 seat</span></div>
+          <div class="body"><h3 data-ru="Воркшоп Fiber">Fiber workshop</h3><p id="pass-status" role="status">Reserve a seat to get a sample invoice.</p>
             <output id="code" hidden></output><button id="guest-action" type="button">Reserve pass</button></div>
         </article>
-        <article class="desk"><div class="stub">Organizer desk</div>
+        <article class="desk"><div class="stub" data-ru="Стойка организатора">Organizer desk</div>
           <div class="body"><h3 id="decision" aria-live="polite">Check a pass</h3><p id="detail">Reserve the guest pass to start checking it.</p>
-            <button id="check" type="button" disabled>Check this pass</button></div>
+            <button id="check" type="button" disabled data-ru="Проверить билет">Check this pass</button></div>
         </article>
       </div>
-      <button type="button" id="reset" hidden>Reset walkthrough</button>
+      <button type="button" id="reset" hidden data-ru="Начать заново">Reset walkthrough</button>
     </section>
-    <section class="technical"><h2>What confirms entry?</h2>
-      <p>Each booking has its own invoice and pass code. The merchant checks the invoice on its Fiber node. Once the status is <strong>Paid</strong>, the organizer can record one admission. Checking the code again shows the original entry time.</p>
+    <section class="technical"><h2 data-ru="Как подтверждается вход?">What confirms entry?</h2>
+      <p><span data-ru="У каждого билета свой счёт и код. Узел Fiber проверяет оплату. Когда счёт получает статус">Each booking has its own invoice and pass code. The merchant checks the invoice on its Fiber node. Once the status is</span> <strong>Paid</strong><span data-ru=", организатор может пропустить гостя один раз. При повторной проверке видно время первого входа.">, the organizer can record one admission. Checking the code again shows the original entry time.</span></p>
     </section>
   </main>
   <footer><div class="wrap">Fiber Doorlist · Dredd Xyz</div></footer>
