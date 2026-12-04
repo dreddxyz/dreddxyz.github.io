@@ -13,7 +13,7 @@ Open the [interactive preview](https://dreddxyz.github.io/fiber-doorlist/). The 
 | Select **Check this pass**. | The desk displays **Entry granted** and records the admission time. |
 | Check the same pass again. | The desk displays **Already checked in** with the original admission time. |
 
-Select **Reset walkthrough** to try a fresh pass. Refreshing the page also clears the simulated booking.
+The organizer's **Checked in** count increases once per admitted pass. Select **Next guest** to try a second pass in the same workshop. Refreshing the tab keeps the current pass, its original admission time and the count. **Reset walkthrough** clears the simulated workshop.
 
 ## What ran on testnet
 

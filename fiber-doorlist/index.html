@@ -31,9 +31,11 @@
       <div class="pair">
         <article class="guest"><div class="stub"><b data-ru="Билет гостя">Guest pass</b> <span data-ru="1 место">1 seat</span></div>
           <div class="body"><h3 data-ru="Воркшоп Fiber">Fiber workshop</h3><p id="pass-status" role="status">Reserve a seat to get a sample invoice.</p>
-            <output id="code" hidden></output><button id="guest-action" type="button">Reserve pass</button></div>
+            <output id="code" hidden></output><button id="guest-action" type="button">Reserve pass</button>
+            <button id="next-guest" type="button" hidden data-ru="Следующий гость">Next guest</button></div>
         </article>
-        <article class="desk"><div class="stub" data-ru="Стойка организатора">Organizer desk</div>
+        <article class="desk"><div class="stub"><span data-ru="Стойка организатора">Organizer desk</span>
+          <span><span data-ru="Вошли">Checked in</span> · <strong id="attendance">0</strong></span></div>
           <div class="body"><h3 id="decision" aria-live="polite">Check a pass</h3><p id="detail">Reserve the guest pass to start checking it.</p>
             <button id="check" type="button" disabled data-ru="Проверить билет">Check this pass</button></div>
         </article>

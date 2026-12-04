@@ -22,8 +22,24 @@ const deskCopy = {
   ok: [["Entry granted", "Вход разрешён"], ["Admitted at {time}. Try the same pass again.", "Гость вошёл в {time}. Проверьте этот билет ещё раз."]],
   used: [["Already checked in", "Гость уже вошёл"], ["First admitted at {time}. A second entry is blocked.", "Первый вход в {time}. Повторный вход по билету закрыт."]]
 };
-let state = "new", decision = "new", admittedAt = "";
+const storageKey = "fiber-doorlist:walkthrough:v1";
+let state = "new", decision = "new", admittedAt = "", passCode = "", attendance = 0;
 let language = new URL(location.href).searchParams.get("lang") === "ru" ? "ru" : "en";
+
+function saveWalkthrough() {
+  try {
+    sessionStorage.setItem(storageKey, JSON.stringify({state, decision, admittedAt, passCode, attendance}));
+  } catch { /* The walkthrough still works in memory when storage is disabled. */ }
+}
+function restoreWalkthrough() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(storageKey));
+    if (!saved || !Object.hasOwn(states, saved.state) || !Object.hasOwn(deskCopy, saved.decision)
+      || !Number.isSafeInteger(saved.attendance) || saved.attendance < 0
+      || typeof saved.passCode !== "string" || typeof saved.admittedAt !== "string") return;
+    ({state, decision, admittedAt, passCode, attendance} = saved);
+  } catch { /* Start a fresh walkthrough when no usable snapshot is available. */ }
+}
 
 function translate(pair) {
   return pair[language === "ru" ? 1 : 0].replace("{time}", admittedAt);
@@ -32,7 +48,11 @@ function renderTicket() {
   passStatus.textContent = translate(states[state]);
   guest.textContent = translate(state === "new" ? ["Reserve pass", "Получить билет"] : ["Simulate payment", "Имитировать оплату"]);
   check.disabled = state === "new";
-  reset.hidden = state === "new";
+  reset.hidden = state === "new" && attendance === 0;
+  document.getElementById("attendance").textContent = attendance;
+  document.getElementById("next-guest").hidden = state !== "used";
+  code.textContent = passCode;
+  code.hidden = !passCode;
   guest.hidden = state === "paid" || state === "used";
   document.querySelector(".desk").dataset.state = decision;
   document.getElementById("decision").textContent = translate(deskCopy[decision][0]);
@@ -59,10 +79,10 @@ guest.addEventListener("click", () => {
   if (state === "new") state = "open";
   else if (state === "open") {
     state = "paid";
-    code.textContent = "DEMO-" + crypto.randomUUID().slice(0, 8).toUpperCase();
-    code.hidden = false;
+    passCode = "DEMO-" + crypto.randomUUID().slice(0, 8).toUpperCase();
   }
   decision = state;
+  saveWalkthrough();
   renderTicket();
 });
 check.addEventListener("click", () => {
@@ -70,9 +90,23 @@ check.addEventListener("click", () => {
   else if (state === "paid") {
     admittedAt = new Date().toLocaleTimeString(language === "ru" ? "ru-RU" : "en-GB", {hour12:false});
     state = "used";
+    attendance++;
     decision = "ok";
   } else if (state === "used") decision = "used";
+  saveWalkthrough();
   renderTicket();
 });
-reset.addEventListener("click", () => location.reload());
+function clearGuest() {
+  state = decision = "new";
+  admittedAt = passCode = "";
+  saveWalkthrough();
+  renderTicket();
+  guest.focus({preventScroll:true});
+}
+document.getElementById("next-guest").addEventListener("click", clearGuest);
+reset.addEventListener("click", () => {
+  attendance = 0;
+  clearGuest();
+});
+restoreWalkthrough();
 renderLanguage();
