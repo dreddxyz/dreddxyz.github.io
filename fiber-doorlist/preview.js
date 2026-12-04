@@ -45,6 +45,15 @@ function translate(pair) {
   return pair[language === "ru" ? 1 : 0].replace("{time}", admittedAt);
 }
 function renderTicket() {
+  const steps = document.querySelectorAll(".journey li");
+  const progress = {new:0, open:1, paid:2, used:3}[state];
+  steps.forEach((step, index) => {
+    step.classList.toggle("complete", index < progress);
+    if (index === progress) step.setAttribute("aria-current", "step");
+    else step.removeAttribute("aria-current");
+  });
+  document.querySelector(".pass-stage").dataset.pass = state;
+  document.getElementById("ticket-mark").textContent = state === "used" ? "✓" : "F";
   passStatus.textContent = translate(states[state]);
   guest.textContent = translate(state === "new" ? ["Reserve pass", "Получить билет"] : ["Simulate payment", "Имитировать оплату"]);
   check.disabled = state === "new";
@@ -67,6 +76,7 @@ function renderLanguage() {
   staticCopy.forEach(item => { item.node.textContent = item[language]; });
   document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === language)));
   renderTicket();
+  renderMedia();
 }
 document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => {
   language = b.dataset.lang;
@@ -108,5 +118,39 @@ reset.addEventListener("click", () => {
   attendance = 0;
   clearGuest();
 });
+const video = document.querySelector("video");
+const retryVideo = document.getElementById("retry-video");
+let mediaState = video.error ? "error" : "ready";
+let waitingTimer;
+function renderMedia() {
+  const message = document.getElementById("media-message");
+  message.hidden = mediaState === "ready";
+  retryVideo.hidden = mediaState !== "error";
+  message.dataset.state = mediaState;
+  document.getElementById("media-label").textContent = mediaState === "error"
+    ? translate(["The video couldn’t load. Try again or open the video below.", "Видео не загрузилось. Попробуйте ещё раз или откройте его по ссылке ниже."])
+    : mediaState === "waiting" ? translate(["Loading testnet recording…", "Загружаем запись из тестовой сети…"]) : "";
+}
+function setMediaState(state) {
+  clearTimeout(waitingTimer);
+  mediaState = state;
+  renderMedia();
+}
+function waitForVideo() {
+  clearTimeout(waitingTimer);
+  if (!video.error && !video.paused && video.readyState < 3)
+    waitingTimer = setTimeout(() => setMediaState("waiting"), 250);
+}
+["play", "waiting", "stalled"].forEach(event => video.addEventListener(event, waitForVideo));
+["playing", "canplay", "pause", "ended"].forEach(event => video.addEventListener(event, () => {
+  if (!video.error) setMediaState("ready");
+}));
+video.addEventListener("error", () => setMediaState("error"));
+retryVideo.addEventListener("click", () => {
+  setMediaState("waiting");
+  video.load();
+  video.play().catch(() => setMediaState(video.error ? "error" : "ready"));
+});
 restoreWalkthrough();
 renderLanguage();
+document.getElementById("walkthrough").disabled = false;

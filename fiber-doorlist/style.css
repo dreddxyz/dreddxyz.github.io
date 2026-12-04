@@ -21,3 +21,64 @@ output{font:600 1.15rem monospace;margin-bottom:16px}#reset{background:transpare
 [hidden]{display:none!important}.technical{padding:8px 0 48px}.technical h2{font-size:1.6rem}footer{border-width:1px 0 0;padding:20px 0;color:#becbc6}
 @media(max-width:780px){.hero{grid-template-columns:1fr}.hero h1 br{display:none}.hero h1 br:after{content:" "}.wrap{width:calc(100% - 32px)}.pair{grid-template-columns:1fr}.hero{padding:36px 0}.body{padding:19px}.nav{min-height:60px}}
 .nav nav,.languages{display:flex;align-items:center;gap:12px}.languages{gap:2px;border:1px solid #435255;padding:2px;border-radius:8px}.languages button{padding:6px 9px;border-radius:5px;font-size:.875rem;background:transparent;color:#dce3df}.languages button[aria-pressed=true]{background:#bcf5ac;color:#132317}.guest .stub b{font:inherit}@media(max-width:480px){.nav{flex-wrap:wrap;gap:6px;padding-block:6px}.nav nav{gap:6px;flex-wrap:wrap}}
+
+/* The pass artwork shares its color and paper treatment with the guest ticket. */
+:root { --mint:#bef3a7; --lilac:#d3bcf6; --ground:#11181b }
+body { background:radial-gradient(ellipse at 88% 16%,#38304a44,transparent 42%),var(--ground) }
+header { background:#11181bf2 }
+.hero { grid-template-columns:.94fr 1.06fr; gap:clamp(24px,4vw,60px); padding-block:clamp(36px,6vw,76px) }
+.hero h1 { font-size:clamp(4rem,7.2vw,6.8rem); line-height:.97; letter-spacing:-.05em }
+.hero h1 em { display:block; font-style:normal; color:var(--mint) }
+.hero-actions { display:flex; flex-wrap:wrap; gap:16px 24px; align-items:center }
+.hero-actions>a:last-child { color:#e4d7f0 }
+.pass-stage { isolation:isolate; position:relative; display:grid; place-items:center; overflow:hidden; min-height:285px; aspect-ratio:1.75; border:1px solid #495355; border-radius:18px; background:radial-gradient(ellipse at 52% 55%,#44384c 0,transparent 62%),radial-gradient(circle,#9cbc9a35 .75px,transparent 1px) 0 0/7px 7px,#171e20 }
+.threads { position:absolute; inset:0; width:100%; height:100%; fill:none; stroke-width:1.6; stroke-dasharray:1 5; stroke-linecap:round }
+.thread-mint { stroke:var(--mint) }.thread-lilac { stroke:var(--lilac) }
+.hero-ticket { width:64%; display:grid; grid-template-columns:1fr 24%; transform:rotate(-9deg); color:#282134; filter:drop-shadow(0 13px 10px #0a0c0c80); font-family:Consolas,monospace }
+.ticket-face,.tear-off { padding:clamp(12px,2.1vw,30px); background-color:#d6c3ef; background-image:repeating-linear-gradient(130deg,transparent 0 5px,#58446e0a 5px 6px); border-radius:10px }
+.ticket-face { display:grid; gap:9px; border-right:2px dashed #50425c99 }
+.ticket-face strong { font:850 clamp(2.4rem,4.2vw,4.4rem)/.94 Inter,sans-serif; letter-spacing:-.045em }
+.ticket-face span,.tear-off span { font-size:.8rem; font-weight:700 }.ticket-face small { font-size:.8rem }
+.tear-off { display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding-inline:5px; background-color:#c3a9df }
+.tear-off span { writing-mode:vertical-rl; text-transform:uppercase; letter-spacing:.12em }
+.tear-off b { font:italic 850 1.7rem Inter,sans-serif }
+.pass-stage[data-pass=paid] .tear-off,.pass-stage[data-pass=used] .tear-off { background-color:var(--mint) }
+.journey { display:flex; list-style:none; margin:20px 0 0; padding:0; gap:0; color:#bdc8c4; font:600 .875rem/1.35 Consolas,monospace }
+.journey li { flex:1; display:flex; align-items:center; gap:8px }
+.journey li::before { content:""; width:9px; height:9px; flex:none; border:1px solid currentColor; border-radius:50% }
+.journey li:not(:last-child)::after { content:""; flex:1; border-top:1px dashed #67736d; margin-inline:4px 12px }
+.journey [aria-current] { color:#ebdcfc }.journey [aria-current]::before { box-shadow:0 0 0 3px #be9ee144; background:var(--lilac) }
+.journey .complete { color:var(--mint) }.journey .complete::before { background:var(--mint) }
+.pair { margin-top:17px }
+#walkthrough { border:0; margin:0; padding:0; min-width:0 }
+.loading-note { display:flex; flex-wrap:wrap; gap:12px; align-items:center; background:#1d282c; padding:12px 16px; border-radius:9px; margin-top:12px }
+.loading-note i { padding:0 6px; border-radius:4px; background:var(--mint); color:var(--ground); font-weight:800 }
+.guest .body,.desk .body { min-height:250px }
+.guest .stub { background:#cbb6e6 }.desk .stub { color:#ddd1ec }
+#attendance { display:inline-block; min-width:1ch; font-variant-numeric:tabular-nums }
+.desk[data-state=ok] { background:#1b332a }.desk[data-state=used],.desk[data-state=unpaid] { background:#322d24; border-color:#a48c60 }
+.technical { display:grid; grid-template-columns:.75fr 1.25fr; align-items:center; gap:clamp(24px,5vw,64px); padding-block:44px 60px; border-top:1px solid #374348 }
+.technical .label { margin-top:0; color:var(--mint) }
+.player { position:relative }
+#media-message { position:absolute; inset:0 0 42px; display:grid; align-content:center; justify-items:center; gap:12px; text-align:center; padding:16px; background:#101719ed }
+#media-message[data-state=waiting]::before { content:""; width:22px; height:22px; border:2px solid #5b6961; border-top-color:var(--mint); border-radius:50% }
+@media(prefers-reduced-motion:no-preference) {
+  html { scroll-behavior:smooth }
+  .hero-ticket { animation:ticket-arrive .6s cubic-bezier(.2,.8,.2,1) both }
+  .threads use { animation:thread-flow 3.5s linear 1 }
+  .desk,.tear-off,.journey li,.primary,button { transition:background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease }
+  .primary:hover,button:enabled:hover { box-shadow:0 0 16px -6px var(--mint) }
+  #media-message[data-state=waiting]::before { animation:turn 1s linear infinite }
+  @keyframes turn { to { transform:rotate(360deg) } }
+  @keyframes ticket-arrive { from { opacity:.2; transform:translateY(12px) rotate(-5deg) } }
+  @keyframes thread-flow { from { stroke-dashoffset:42 } to { stroke-dashoffset:0 } }
+}
+@media(max-width:780px) {
+  .hero,.technical { grid-template-columns:1fr }.hero { gap:28px }
+  .pass-stage { min-height:0; max-height:330px }.hero-ticket { max-width:350px }
+  .technical { gap:20px }.journey li { gap:5px }
+}
+@media(max-width:420px) {
+  .ticket-face { gap:4px }.ticket-face strong { font-size:2rem }
+  .journey { font-size:.8rem }.journey li:not(:last-child)::after { margin-inline:3px 6px }
+}
