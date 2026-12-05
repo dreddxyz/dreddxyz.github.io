@@ -1,0 +1,36 @@
+{
+  "network": "Pudge",
+  "chain_hash": "0x10639e0895502b5688a6be8cf69460d76541bfa4821629d86d62ba0aae3f9606",
+  "channel": "ChannelReady",
+  "payer_version": "0.10.1",
+  "merchant_version": "0.10.1",
+  "payment_hash": "0xa6151b7be002044be3b5938c507d3626c260423933802ea008e74baec4afdb6b",
+  "amount_test_ckb": 1,
+  "fee_shannons": "0x0",
+  "before_payment": {
+    "decision": "denied",
+    "message": "Оплата не подтверждена",
+    "invoice_status": "Open",
+    "attendance": 0
+  },
+  "merchant_status": "Paid",
+  "payer_status": "Success",
+  "volunteers": [
+    {
+      "decision": "admitted",
+      "message": "Вход разрешён",
+      "invoice_status": "Paid",
+      "admitted_at": "2026-12-05T15:27:02.251946+00:00",
+      "attendance": 1
+    },
+    {
+      "decision": "already_entered",
+      "message": "гость уже вошёл",
+      "admitted_at": "2026-12-05T15:27:02.251946+00:00",
+      "attendance": 1
+    }
+  ],
+  "overlap_ms": 2.472,
+  "final_attendance": 1,
+  "verified_utc": "2026-12-05T15:27:02.255428+00:00"
+}

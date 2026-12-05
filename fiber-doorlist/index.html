@@ -58,7 +58,15 @@
     </section>
     <section id="recording" class="technical"><div><p class="label">Pudge Testnet</p><h2 data-ru="Как подтверждается вход?">What confirms entry?</h2>
       <p><span data-ru="У каждого билета свой счёт и код. Узел Fiber проверяет оплату. Когда счёт получает статус">Each booking has its own invoice and pass code. The merchant checks the invoice on its Fiber node. Once the status is</span> <strong>Paid</strong><span data-ru=", организатор может пропустить гостя один раз. При повторной проверке видно время первого входа.">, the organizer can record one admission. Checking the code again shows the original entry time.</span></p>
-      </div><figure>
+      <div id="judge-materials">
+        <h3 data-ru="Проверка с двух рабочих мест">Repeat the two-volunteer check</h3>
+        <p data-ru="5 декабря два запроса одновременно предъявили один оплаченный билет в Pudge. Один ответ разрешил вход, второй сообщил «гость уже вошёл». В списке остался один гость.">On December 5, two volunteer clients scanned the same paid Pudge ticket at the same time. One scan admitted the guest. The other returned “already checked in.” The final count was one.</p>
+        <p data-ru="В архиве есть README, пример настроек и проверка для двух локальных узлов Fiber. Один запуск расходует 1 тестовый CKB.">The ZIP includes a README, sample configuration and a check you can run against two local Fiber nodes. Each live run uses 1 test CKB.</p>
+        <div class="judge-links">
+          <a href="fiber-doorlist-judges-source.zip" download data-ru="Скачать исходники и инструкцию (ZIP)">Download source and instructions (ZIP)</a>
+          <a href="testnet-concurrent.json" data-ru="Квитанция одновременной проверки (JSON)">Concurrent check-in receipt (JSON)</a>
+        </div>
+      </div></div><figure>
         <div class="player"><video controls playsinline preload="metadata" width="1280" height="720" aria-label="Fiber Doorlist demonstration on Pudge testnet" src="demo.mp4"></video>
           <div id="media-message" hidden><span id="media-label" role="status"></span><button type="button" id="retry-video" hidden data-ru="Повторить загрузку">Try again</button></div>
         </div>
