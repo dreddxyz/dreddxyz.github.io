@@ -1,0 +1,45 @@
+{
+  "network": "CKB Pudge testnet",
+  "chain_hash": "0x10639e0895502b5688a6be8cf69460d76541bfa4821629d86d62ba0aae3f9606",
+  "tickets": [
+    {
+      "payment_hash": "0x5eb4757446562ba32b01b43a459c70236ccfaedd21d2fcd3777c7a0c6640755a",
+      "price_test_ckb": 1,
+      "merchant": "Paid",
+      "payer": "Success",
+      "fee_shannons": 0,
+      "first_admission_utc": "2026-12-05T15:36:53.394465+00:00"
+    },
+    {
+      "payment_hash": "0x9357fd4f0c05187ece0b8baca03eaac05588f51ebaeb570c4b811116c9250108",
+      "price_test_ckb": 1,
+      "merchant": "Paid",
+      "payer": "Success",
+      "fee_shannons": 0,
+      "first_admission_utc": "2026-12-05T15:37:01.119826+00:00"
+    }
+  ],
+  "final_attendance": 2,
+  "initial_attendance": 0,
+  "scans": [
+    {
+      "ticket": 1,
+      "decision": "admitted",
+      "attendance": 1,
+      "admitted_at": "2026-12-05T15:36:53.394465+00:00"
+    },
+    {
+      "ticket": 1,
+      "decision": "already_entered",
+      "attendance": 1,
+      "admitted_at": "2026-12-05T15:36:53.394465+00:00"
+    },
+    {
+      "ticket": 2,
+      "decision": "admitted",
+      "attendance": 2,
+      "admitted_at": "2026-12-05T15:37:01.119826+00:00"
+    }
+  ],
+  "after_desk_reload": 2
+}
