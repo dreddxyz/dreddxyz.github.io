@@ -7,7 +7,10 @@
 Run `python tools/build_profile.py` with Python 3.10+ from the repository root.
 The build reads the explicitly pinned repositories in public profile order, fetches
 their descriptions and primary languages from GitHub, and renders both homepages.
-The first two pins get covers. Further pins appear in Other Works. A visitor can
+Predict Anywhere and WickCheck have featured demo screenshots. Remaining pins appear
+in Other Works in profile order, followed by the Fiber Doorlist demo hosted here.
+The portfolio repository itself is excluded. The two featured stacks are stored in
+`studio/project-stack.json`. A visitor can
 browse the checked-in pages without JavaScript, an API token or a GitHub request.
 
 If GitHub's profile markup changes, edit the ordered repository URLs in
