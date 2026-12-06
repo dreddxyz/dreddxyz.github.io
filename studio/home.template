@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="$lang">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>dreddxyz — $role</title><meta name="description" content="$intro">
+  <meta name="theme-color" content="#141510"><meta property="og:title" content="dreddxyz — $role">
+  <meta property="og:description" content="$intro"><link rel="canonical" href="$url">
+  <link rel="alternate" hreflang="en" href="https://dreddxyz.github.io/">
+  <link rel="alternate" hreflang="ru" href="https://dreddxyz.github.io/ru/">
+  <link rel="alternate" hreflang="x-default" href="https://dreddxyz.github.io/">
+  <link rel="icon" type="image/svg+xml" href="/studio/mark.svg">
+  <link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css"><script defer src="/studio/motion.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">$skip</a>
+<header class="wrap mast"><a class="brand" href="$home"><img src="/studio/mark.svg" width="38" height="38" alt="">dreddxyz</a>
+<nav aria-label="$nav"><a href="#work">$work</a><a href="$pdf">$resume</a><a href="#contact">$contact</a><a class="switch" href="$alternate" hreflang="$altlang" lang="$altlang">$switch</a></nav></header>
+<main id="main">
+<section class="hero wrap" aria-labelledby="name">
+  <div class="hero-copy"><p class="role"><i></i>$role</p><h1 id="name">dreddxyz<span aria-hidden="true">.</span></h1>
+  <p class="intro">$intro</p><div class="actions"><a class="button" href="#work">$linked <span aria-hidden="true">↓</span></a><a class="quiet" href="https://github.com/dreddxyz">GitHub <span aria-hidden="true">↗</span></a></div></div>
+  <div class="sculpture" aria-hidden="true"><div class="tilt"><img src="/studio/relief.svg" width="640" height="420" alt="" fetchpriority="high"></div></div>
+</section>
+<section class="wrap projects" id="work" aria-labelledby="featured"><div class="section-head"><h2 id="featured">$featured</h2><a class="pinned" href="https://github.com/dreddxyz"><i></i>$pinned <span aria-hidden="true">↗</span></a></div>
+<div class="cards">$cards</div>$others</section></main>
+<footer class="wrap" id="contact"><div><p class="role">$bottom</p><a class="email" href="mailto:dreddxyz@gmail.com">dreddxyz@gmail.com <span aria-hidden="true">↗</span></a></div>
+<div class="foot-links"><a href="https://github.com/dreddxyz">GitHub</a><a href="https://t.me/dreddxyz">Telegram</a><a href="https://x.com/dreddxyz">X</a><a href="$pdf">$resume (PDF)</a></div></footer>
+</body></html>

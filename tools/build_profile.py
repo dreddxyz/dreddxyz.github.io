@@ -1,0 +1,136 @@
+"""Render the two static homepages with public GitHub data. Python 3.10+."""
+import argparse
+import json
+import re
+import sys
+from html import escape
+from html.parser import HTMLParser
+from pathlib import Path
+from string import Template
+from urllib.parse import urlparse
+from urllib.request import Request, urlopen
+
+ROOT = Path(__file__).resolve().parents[1]
+STUDIO = ROOT / "studio"
+PROFILE = "https://github.com/dreddxyz"
+HOME = "https://dreddxyz.github.io/"
+SLUG = re.compile(r"[A-Za-z0-9._-]+/[A-Za-z0-9._-]+")
+INTRO = {
+    "en": "I’m Artyom Gasretov. I run a small Web3 studio and build programs and developer tools with Rust and Anchor on Solana.",
+    "ru": "Я Артём Гасретов. Веду небольшую Web3-студию и пишу программы и инструменты разработчика на Rust и Anchor для Solana.",
+}
+# These translations correspond to the exact descriptions in the public repositories.
+DESCRIPTIONS = {
+    "Find prediction markets alongside public posts on X and preview Jupiter orders on Solana.":
+        "Находит рынки прогнозов по постам в X и показывает предварительный расчёт ордера Jupiter в сети Solana.",
+    "A secure ETH vault smart contract built with Solidity and Foundry.":
+        "Смарт-контракт хранилища ETH на Solidity с тестами на Foundry.",
+    "Replay Solana price spikes across DEX pools with source-backed charts.":
+        "Воспроизводит скачки цен в DEX-пулах Solana на графиках с проверяемыми источниками.",
+}
+COVERS = {"dreddxyz/predict-anywhere":"markets", "dreddxyz/dreddxyz.github.io":"portfolio"}
+# The portfolio's own live site is documented in its README.
+DEMOS = {"dreddxyz/dreddxyz.github.io": HOME}
+
+
+def fetch(url):
+    request = Request(url, headers={"User-Agent":"dreddxyz-portfolio-build"})
+    with urlopen(request, timeout=20) as response:
+        return response.read().decode("utf-8")
+
+
+class Pins(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.urls = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag != "a":
+            return
+        attrs = dict(attrs)
+        event = json.loads(attrs.get("data-hydro-click") or "{}")
+        if event.get("payload", {}).get("target") == "PINNED_REPO":
+            path = attrs.get("href", "").lstrip("/")
+            if SLUG.fullmatch(path):
+                self.urls.append("https://github.com/" + path)
+
+
+def load_data(config_only):
+    urls = json.loads((STUDIO / "pins.json").read_text(encoding="utf-8"))
+    if not config_only:
+        try:
+            parser = Pins()
+            parser.feed(fetch(PROFILE))
+            if not parser.urls:
+                raise ValueError("No explicitly pinned repositories found")
+            urls = parser.urls
+        except (OSError, ValueError) as error:
+            print(f"Using studio/pins.json ({error})", file=sys.stderr)
+    bio = json.loads(fetch("https://api.github.com/users/dreddxyz")).get("bio")
+    repos = []
+    for url in dict.fromkeys(urls):
+        uri = urlparse(url)
+        slug = uri.path.strip("/")
+        if uri.scheme != "https" or uri.netloc != "github.com" or not SLUG.fullmatch(slug):
+            raise ValueError(f"Invalid repository URL: {url}")
+        info = json.loads(fetch("https://api.github.com/repos/" + slug))
+        demo = DEMOS.get(slug) or info.get("homepage") or ""
+        if urlparse(demo).scheme != "https":
+            demo = ""
+        repos.append(dict(slug=slug, name=info["name"], url=info["html_url"],
+                          description=info["description"] or "", language=info["language"] or "", demo=demo))
+    return bio, repos
+
+
+def project(repo, featured, lang):
+    ru = lang == "ru"
+    name, url, language = [escape(repo[k], quote=True) for k in ("name", "url", "language")]
+    description = repo["description"]
+    if description == "Projects and contact details / Проекты и контакты.":
+        description = description.split(" / ")[ru].rstrip(".") + "."
+    elif ru:
+        description = DESCRIPTIONS.get(description, description)
+    desc = escape(description)
+    dot = f'<span class="lang"><i></i>{language}</span>' if language else ""
+    if not featured:
+        return f'<li><a class="work-row" href="{url}"><strong>{name}</strong><span>{desc}</span>{dot}<b aria-hidden="true">↗</b></a></li>'
+    cover = COVERS.get(repo["slug"])
+    art = f'<img src="/studio/{cover}.svg" alt="" width="600" height="252">' if cover else '<img src="/studio/relief.svg" alt="" width="600" height="252">'
+    demo = ""
+    if repo["demo"]:
+        label = ("Открыть сайт" if ru else "Live site") if repo["demo"] == HOME else ("Демо" if ru else "Live demo")
+        demo = f'<a href="{escape(repo["demo"], quote=True)}">{label} <span aria-hidden="true">↗</span></a>'
+    return f'''<article class="card"><a class="cover" href="{url}" aria-label="GitHub · {name}">{art}</a>
+<div class="card-copy">{dot}<h3><a href="{url}">{name}</a></h3><p>{desc}</p>
+<div class="links"><a href="{url}">GitHub <span aria-hidden="true">↗</span></a>{demo}</div></div></article>'''
+
+
+def render(lang, bio, repos):
+    ru = lang == "ru"
+    def t(en, rus):
+        return rus if ru else en
+    others = ""
+    if len(repos) > 2:
+        rows = "".join(project(repo, False, lang) for repo in repos[2:])
+        others = f'<section class="other"><h2>{t("Other Works","Другие работы")}</h2><ul>{rows}</ul></section>'
+    alt_lang = "en" if ru else "ru"
+    values = dict(lang=lang, url=HOME + ("ru/" if ru else ""), home="/ru/" if ru else "/",
+                  alternate="/" if ru else "/ru/", altlang=alt_lang, switch=alt_lang.upper(),
+                  skip=t("Skip to content","К содержанию"), nav=t("Navigation","Навигация"), work=t("Projects","Проекты"),
+                  resume=t("Résumé","Резюме"), pdf="/resume.pdf" if ru else "/resume-en.pdf",
+                  contact=t("Contact","Контакты"), role=t("Web3 developer","Web3-разработчик"),
+                  intro=escape(bio or INTRO[lang], quote=True), linked=t("View projects","Смотреть проекты"),
+                  featured=t("Featured Projects","Избранные проекты"), pinned=t("Pinned on GitHub","Закреплено в GitHub"),
+                  cards="".join(project(repo, True, lang) for repo in repos[:2]), others=others,
+                  bottom=t("Get in touch","Связаться"), author=t("Artyom Gasretov","Артём Гасретов"))
+    return Template((STUDIO / "home.template").read_text(encoding="utf-8")).substitute(values)
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--config", action="store_true", help="Use studio/pins.json for the repository order")
+    args = cli.parse_args()
+    bio, repos = load_data(args.config)
+    for lang, path in [("en",ROOT / "index.html"), ("ru",ROOT / "ru/index.html")]:
+        path.write_text(render(lang,bio,repos),encoding="utf-8",newline="\n")
+    print("Built both homepages:", ", ".join(r["slug"] for r in repos))
