@@ -16,8 +16,8 @@ PROFILE = "https://github.com/dreddxyz"
 HOME = "https://dreddxyz.github.io/"
 SLUG = re.compile(r"[A-Za-z0-9._-]+/[A-Za-z0-9._-]+")
 INTRO = {
-    "en": "I’m Artyom Gasretov. I build on Solana with Rust and Anchor. I’m interested in bug bounties and build tools at hackathons, including WickCheck for tracing price spikes across pools.",
-    "ru": "Я Артём Гасретов. Пишу на Rust и Anchor для Solana, интересуюсь bug bounty и участвую в хакатонах. Один из моих проектов — WickCheck: он показывает, в каких пулах был скачок цены.",
+    "en": "I’m Artyom Gasretov.",
+    "ru": "Я Артём Гасретов.",
 }
 # These translations correspond to the exact descriptions in the public repositories.
 DESCRIPTIONS = {
@@ -126,7 +126,7 @@ def render(lang, repos):
                   alternate="/" if ru else "/ru/", altlang=alt_lang, switch=alt_lang.upper(),
                   skip=t("Skip to content","К содержанию"), nav=t("Navigation","Навигация"), work=t("Projects","Проекты"),
                   resume=t("Résumé","Резюме"), pdf="/resume.pdf" if ru else "/resume-en.pdf",
-                  contact=t("Contact","Контакты"), role=t("Web3 enthusiast & dev","Web3-энтузиаст и разработчик"),
+                  contact=t("Contact","Контакты"), role="Backend Developer",
                   intro=escape(INTRO[lang], quote=True), linked=t("View projects","Смотреть проекты"),
                   featured=t("Featured Projects","Избранные проекты"), pinned=t("Pinned on GitHub","Закреплено в GitHub"),
                   cards="".join(project(repo, True, lang) for repo in featured), others=others,
