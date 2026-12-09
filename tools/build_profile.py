@@ -16,8 +16,8 @@ PROFILE = "https://github.com/dreddxyz"
 HOME = "https://dreddxyz.github.io/"
 SLUG = re.compile(r"[A-Za-z0-9._-]+/[A-Za-z0-9._-]+")
 INTRO = {
-    "en": "I’m Artyom Gasretov.",
-    "ru": "Я Артём Гасретов.",
+    "en": "Pick a project. Try the demo, then explore the code.",
+    "ru": "Выбери проект, попробуй демо и загляни в код.",
 }
 # These translations correspond to the exact descriptions in the public repositories.
 DESCRIPTIONS = {
