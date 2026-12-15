@@ -12,7 +12,7 @@ let token = "";
 const scanner = window.DoorScanner?.mount({
   root: el("scanner"),
   onCode: value => check(value),
-  onError: message => show("error", "!", "Сканирование не удалось", message),
+  onError: message => show("error", "!", "Scan failed", message),
 });
 function show(state, symbol, title, detail) {
   ticket.dataset.state = state;
@@ -29,9 +29,9 @@ function controls() {
 }
 function unavailable() {
   blocked = true;
-  el("network").textContent = "Нет доступа";
+  el("network").textContent = "Access denied";
   el("attendance").textContent = "—";
-  show("error", "!", "Стойка не подключена", "Не пропускайте гостей. Откройте свежую ссылку организатора и разрешите хранение данных вкладки.");
+  show("error", "!", "Desk disconnected", "Pause entry. Open a new desk link from the organizer and allow session storage in this tab.");
   controls();
 }
 async function request(path, data) {
@@ -59,27 +59,27 @@ async function refreshAttendance() {
     const data = await request("/attendance");
     if (version !== current || blocked) return;
     el("attendance").textContent = data.attendance;
-    el("station").textContent = ["A","B"].includes(data.desk) ? "Стойка " + data.desk : "Стойка организатора";
-    el("network").textContent = data.practice ? "Тренировка" : "Pudge Testnet";
+    el("station").textContent = ["A","B"].includes(data.desk) ? "Desk " + data.desk : "Organizer desk";
+    el("network").textContent = data.practice ? "Practice" : "Pudge Testnet";
   } catch {
     if (current !== version || blocked) return;
     el("attendance").textContent = "—";
-    el("network").textContent = "Нет связи";
+    el("network").textContent = "Offline";
   }
 }
 function complete(data) {
   const details = {
-    admitted: ["✓", "Вход разрешён", "Пропустите одного гостя."],
-    recovered: ["↺", "Проверка восстановлена", "Эта стойка уже записала вход. Пропустите гостя, только если он всё ещё ждёт после этой проверки."],
-    already_entered: ["×", "Гость уже вошёл", "Повторный вход запрещён."],
-    denied: ["×", "Оплата не подтверждена", "Попросите гостя проверить оплату."],
-    unknown: ["?", "Билет не найден", "Сверьте код с билетом гостя."],
+    admitted: ["✓", "Entry granted", "Admit one guest."],
+    recovered: ["↺", "Check-in recovered", "This desk recorded the check-in. Admit the original guest only if they’re still waiting."],
+    already_entered: ["×", "Already checked in", "Do not admit this pass again."],
+    denied: ["×", "Awaiting payment", "Ask the guest to check their payment."],
+    unknown: ["?", "Pass not found", "Check the code on the guest’s pass."],
   };
   const [symbol, title, detail] = details[data.decision];
   let text = detail;
   if (data.admitted_at) {
-    const desk = ["A", "B"].includes(data.desk) ? "Стойка " + data.desk + " · " : "";
-    text += "\n" + desk + new Date(data.admitted_at).toLocaleTimeString("ru-RU");
+    const desk = ["A", "B"].includes(data.desk) ? "Desk " + data.desk + " · " : "";
+    text += "\n" + desk + new Date(data.admitted_at).toLocaleTimeString("en-GB");
   }
   sessionStorage.removeItem(pendingKey);
   pending = null;
@@ -89,9 +89,9 @@ function complete(data) {
 function waitForResult() {
   if (blocked) return;
   retries++;
-  show("pending", "…", "Уточняем результат", retries < 3
-    ? "Ответ не получен. Не пропускайте гостя, пока проверяем запись на сервере."
-    : "Подтверждения пока нет. Не пропускайте гостя. Уточните результат или заново проверьте тот же билет.");
+  show("pending", "…", "Checking the result", retries < 3
+    ? "No reply yet. Hold entry while we check the server."
+    : "Still no confirmation. Hold entry. Recover the result or rescan the same pass.");
   if (retries < 3) timer = setTimeout(recover, retries * 1200);
 }
 async function recover() {
@@ -124,7 +124,7 @@ async function check(value) {
   retries = 0;
   code.value = "";
   controls();
-  show("pending", "…", "Проверяем билет", "Дождитесь подтверждения входа.");
+  show("pending", "…", "Checking pass", "Wait for confirmation before admitting the guest.");
   try {
     const digest = hex(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value))));
     const attempt = {digest, attempt_id: hex(crypto.getRandomValues(new Uint8Array(16)))};
@@ -148,10 +148,10 @@ el("rescan").onclick = () => {
   pending = null;
   sessionStorage.removeItem(pendingKey);
   controls();
-  show("ready", "…", "Проверьте тот же билет", "Первый запрос мог дойти до сервера. Сверьте результат с организатором.");
+  show("ready", "…", "Rescan the same pass", "The first check may have gone through. Confirm with the organizer.");
 };
 function ready() {
-  if (!busy && !pending && !blocked) show("ready", "···", "Ждём билет", "Для входа нужен подтверждённый результат.");
+  if (!busy && !pending && !blocked) show("ready", "···", "Ready to scan", "Wait for confirmation before admitting the guest.");
 }
 code.addEventListener("input", ready);
 el("scanner").addEventListener("click", ready, true);
@@ -169,7 +169,7 @@ try {
   }
   token = sessionStorage.getItem(authKey) || "";
   pending = JSON.parse(sessionStorage.getItem(pendingKey) || "null");
-  if (pending) show("pending", "…", "Уточняем результат", "Дождитесь ответа сервера.");
+  if (pending) show("pending", "…", "Checking the result", "Wait for the server to respond.");
   controls();
   resume();
 } catch { unavailable(); }

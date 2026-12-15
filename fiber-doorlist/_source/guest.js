@@ -6,15 +6,15 @@ let pendingUntil = 0;
 let busy = false;
 
 const views = {
-  New: ["Получить билет", "Стоимость участия — 1 тестовый CKB.", "Получить билет", "Ожидает оформления"],
-  Open: ["Оплата билета", "Можно оплатить с локального тестового кошелька или скопировать счёт для своего.", "Оплатить 1 тестовый CKB", "Ожидает оплаты"],
-  Sending: ["Проверяем оплату", "Ждём подтверждения от узла организатора.", "", "Платёж обрабатывается"],
-  Received: ["Проверяем оплату", "Ждём подтверждения от узла организатора.", "", "Платёж обрабатывается"],
-  Paid: ["Билет готов", "Покажите код волонтёру на входе. Не пересылайте его другим людям.", "", "Оплачен"],
-  Used: ["Вы уже вошли", "Организатор зарегистрировал вход по этому билету.", "Получить другой билет", "Использован"],
-  Expired: ["Срок счёта истёк", "Для оплаты получите новый билет.", "Получить новый билет", "Счёт истёк"],
-  Cancelled: ["Счёт отменён", "Для оплаты получите новый билет.", "Получить новый билет", "Счёт отменён"],
-  Unknown: ["Билет не найден", "Получите новый билет для этого воркшопа.", "Получить новый билет", "Билет не найден"],
+  New: ["Reserve pass", "A workshop seat costs 1 test CKB.", "Reserve pass", "Not reserved"],
+  Open: ["Pay for your pass", "Pay from the local test wallet or copy the invoice to your own wallet.", "Pay 1 test CKB", "Awaiting payment"],
+  Sending: ["Confirming payment", "Waiting for the organizer’s Fiber node to confirm payment.", "", "Payment processing"],
+  Received: ["Confirming payment", "Waiting for the organizer’s Fiber node to confirm payment.", "", "Payment processing"],
+  Paid: ["Your pass is ready", "Show this code at the door. Keep it private. Only the first check grants entry.", "", "Paid"],
+  Used: ["Already checked in", "This pass has already been used.", "Reserve another pass", "Used"],
+  Expired: ["Invoice expired", "Reserve a new pass to pay.", "Reserve a new pass", "Invoice expired"],
+  Cancelled: ["Invoice cancelled", "Reserve a new pass to pay.", "Reserve a new pass", "Invoice cancelled"],
+  Unknown: ["Pass not found", "Reserve a new pass for this workshop.", "Reserve a new pass", "Pass not found"],
 };
 
 function drawPass(code) {
@@ -65,8 +65,8 @@ function render(data) {
   }
   el("hint").hidden = status === "Paid";
   el("hint").textContent = data.admitted_at
-    ? "Время входа — " + new Date(data.admitted_at).toLocaleTimeString("ru-RU")
-    : "Код появится после оплаты.";
+    ? "Checked in at " + new Date(data.admitted_at).toLocaleTimeString("en-GB")
+    : "Your code will appear after payment.";
 }
 
 async function request(path) {
@@ -85,7 +85,7 @@ async function request(path) {
       delete el("feedback").dataset.error;
     }
   } catch {
-    el("feedback").textContent = "Не удалось получить ответ. Проверяем состояние билета.";
+    el("feedback").textContent = "No response yet. Checking your pass status.";
     el("feedback").dataset.error = "true";
   } finally {
     busy = false;
@@ -107,11 +107,11 @@ async function copy(field) {
   const input = el(field);
   try {
     await navigator.clipboard.writeText(input.value);
-    el("feedback").textContent = field === "entry" ? "Код скопирован." : "Счёт скопирован.";
+    el("feedback").textContent = field === "entry" ? "Code copied." : "Invoice copied.";
   } catch {
     input.focus();
     input.select();
-    el("feedback").textContent = "Скопируйте выделенный текст.";
+    el("feedback").textContent = "Copy the selected text.";
   }
 }
 el("copyInvoice").onclick = () => copy("invoice");

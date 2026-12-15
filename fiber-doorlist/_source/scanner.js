@@ -9,8 +9,8 @@ window.DoorScanner = {
       return node;
     };
     root.classList.add("door-scanner");
-    const camera = add("button", "Сканировать QR");
-    const photo = add("button", "Выбрать фото");
+    const camera = add("button", "Scan QR");
+    const photo = add("button", "Choose photo");
     camera.type = photo.type = "button";
     const file = add("input");
     file.type = "file";
@@ -34,10 +34,10 @@ window.DoorScanner = {
       video.srcObject = null;
       video.hidden = true;
       canvas.width = 0;
-      camera.textContent = "Сканировать QR";
+      camera.textContent = "Scan QR";
       camera.disabled = photo.disabled = disabled || !available;
       file.value = "";
-      hint.textContent = available ? "" : "Сканер недоступен. Введите код вручную.";
+      hint.textContent = available ? "" : "Scanner unavailable. Enter the code manually.";
     }
 
     function fail(message) {
@@ -58,7 +58,7 @@ window.DoorScanner = {
     function finish(qr) {
       stop();
       const match = /^fiber-doorlist:v1:([a-zA-Z0-9_-]{32})$/.exec(qr.data);
-      if (!match) return onError("Это не QR-код билета Fiber Doorlist. Проверьте билет гостя.");
+      if (!match) return onError("This QR code isn’t a Fiber Doorlist pass. Check the guest’s ticket.");
       onCode(match[1]);
     }
 
@@ -68,7 +68,7 @@ window.DoorScanner = {
       try {
         if (video.readyState >= 2) result = decode(video, video.videoWidth, video.videoHeight, 840);
       } catch {
-        return fail("Не удалось прочитать кадр. Выберите фото или введите код.");
+        return fail("Couldn’t read the camera image. Choose a photo or enter the code.");
       }
       if (result) return finish(result);
       timer = setTimeout(() => inspect(id), 160);
@@ -78,14 +78,14 @@ window.DoorScanner = {
       if (disabled || !available) return;
       if (!video.hidden) return stop();
       if (!navigator.mediaDevices?.getUserMedia) {
-        return fail("Для камеры нужен HTTPS или localhost. Можно выбрать фото или ввести код.");
+        return fail("Camera access requires HTTPS or localhost. Choose a photo or enter the code.");
       }
       stop();
       const id = version;
-      camera.textContent = "Остановить камеру";
+      camera.textContent = "Stop camera";
       photo.disabled = true;
       video.hidden = false;
-      hint.textContent = "Разрешите доступ к камере для проверки билета.";
+      hint.textContent = "Allow camera access to scan the pass.";
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: false, video: {facingMode: {ideal: "environment"}, width: {ideal: 1280}},
@@ -96,15 +96,15 @@ window.DoorScanner = {
         }
         video.srcObject = stream;
         stream.getVideoTracks()[0].onended = () => {
-          if (id === version) fail("Камера отключена. Запустите её снова или введите код.");
+          if (id === version) fail("Camera disconnected. Restart it or enter the code.");
         };
         await video.play();
       } catch {
-        if (id === version) fail("Камера недоступна. Проверьте разрешение, выберите фото или введите код.");
+        if (id === version) fail("Camera unavailable. Check permissions, choose a photo or enter the code.");
         return;
       }
       if (id !== version) return;
-      hint.textContent = "Наведите камеру на QR-код. Проверка начнётся автоматически.";
+      hint.textContent = "Point the camera at the QR code. Check-in starts automatically.";
       inspect(id);
     };
 
@@ -114,23 +114,23 @@ window.DoorScanner = {
       if (!image || disabled || !available) return;
       stop();
       if (!["image/jpeg", "image/png", "image/webp"].includes(image.type) || image.size > 12 * 1024 * 1024) {
-        return fail("Выберите JPG, PNG или WebP до 12 МБ.");
+        return fail("Choose a JPG, PNG or WebP image up to 12 MB.");
       }
       const id = version;
       camera.disabled = photo.disabled = true;
-      hint.textContent = "Ищем QR-код на фото…";
+      hint.textContent = "Looking for a QR code…";
       let bitmap, result;
       try {
         bitmap = await createImageBitmap(image);
         if (id !== version) return;
         result = decode(bitmap, bitmap.width, bitmap.height, 1600);
       } catch {
-        if (id === version) fail("Не удалось открыть фото. Попробуйте другое или введите код.");
+        if (id === version) fail("Couldn’t open the photo. Try another image or enter the code.");
         return;
       } finally {
         bitmap?.close();
       }
-      if (!result) return fail("QR-код не найден. Выберите фото крупнее или введите код.");
+      if (!result) return fail("No QR code found. Try a closer photo or enter the code.");
       finish(result);
     };
 

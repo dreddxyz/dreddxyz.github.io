@@ -16,7 +16,7 @@ python3 phones.py --practice
 The first command runs [the 20-guest HTTP rehearsal](PILOT.md). It should print `final_attendance: 20`, one winning scan, one duplicate and a recovered response. The second command starts a separate, interactive practice workshop with **simulated invoices** in a temporary database. No CKB, network connection or camera is needed.
 
 1. Open [the private pairing screen](http://127.0.0.1:18242/) on this computer. Open desk A and desk B in their own tabs. Each tab gets its own volunteer key.
-2. Select the code beneath the first practice QR and paste it at desk A. Press **Проверить билет** (Check pass). Alternatively choose **Выбрать фото** (Choose photo) and select the QR image. Green means one admission.
+2. Select the code beneath the first practice QR and paste it at desk A. Press **Check pass**. Alternatively choose **Choose photo** and select the QR image. Green means one admission.
 3. Check that pass at B. The amber result shows the first desk and original time. Both counters settle at one within five seconds. The blue result is a recovered record, never another admission.
 4. Stop the process with Ctrl+C. This revokes the links and discards the practice workshop. The Pudge database remains untouched.
 
@@ -29,7 +29,7 @@ python3 phones.py --practice --bind 192.168.1.20 --host desk.example.org \
   --cert /private/fullchain.pem --key /private/privkey.pem
 ```
 
-Open the loopback pairing screen on the computer. Scan one **pairing** QR per phone with its system camera. Keep these links private. Hide the pairing codes before presenting tickets. On the desk, press **Сканировать QR** (Scan QR) and grant camera access. The first valid ticket starts a check and stops the camera. Images stay on the device. Text input remains available. The website preview's DEMO codes are deliberately rejected.
+Open the loopback pairing screen on the computer. Scan one **pairing** QR per phone with its system camera. Keep these links private. Hide the pairing codes before presenting tickets. On the desk, press **Scan QR** and grant camera access. The first valid ticket starts a check and stops the camera. Images stay on the device. Text input remains available. The website preview's DEMO codes are deliberately rejected.
 
 To check actual Pudge passes, follow sections 1–2 below and run the same HTTPS command **without** `--practice` using the same workshop database as the guest service. Start `guest.py` on the trusted computer. Present its paid QR to either phone. The HTTPS server exposes only the organizer desk. Keep guest checkout, pairing, database and both nodes private. The two bearer links are temporary and can be copied. Stop the server to revoke both. This is a supervised pilot, not a public ticketing service.
 
@@ -37,7 +37,7 @@ To check actual Pudge passes, follow sections 1–2 below and run the same HTTPS
 
 Hold entry. Each scan uses a fresh random attempt ID. SQLite commits the winning desk, ID and time together. The tab keeps the ticket digest and pending ID in session storage. The raw pass never needs to be stored by the desk. A refresh in that tab can recover the result. Closing the tab loses that context.
 
-**Уточнить результат** (Recover result) only reads the record. It never submits another admission. A blue **Проверка восстановлена** means this same check already succeeded. Confirm that the original guest is still waiting. **Гость уже вошёл** means a different check already admitted the guest. If no server confirmation arrives, keep the line paused for this pass. Use **Сканировать заново** (Rescan) on the same pass after checking connectivity. An in-flight first request may still win. Reconcile ambiguous cases with both volunteers.
+**Recover result** only reads the record. It never submits another admission. A blue **Check-in recovered** means this same check already succeeded. Confirm that the original guest is still waiting. **Already checked in** means a different check already admitted the guest. If no server confirmation arrives, keep the line paused for this pass. Use **Rescan** on the same pass after checking connectivity. An in-flight first request may still win. Reconcile ambiguous cases with both volunteers.
 
 ### Optional browser checks
 

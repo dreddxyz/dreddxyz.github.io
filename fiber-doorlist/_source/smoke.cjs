@@ -27,6 +27,8 @@ test("pair two separate browsers, scan QR and recover a lost committed reply", a
   const pair = await page(1100);
   await pair.goto(local);
   await pair.waitForSelector("#passes article:nth-child(20)");
+  assert.equal(await pair.getAttribute("html", "lang"), "en");
+  assert.equal(await pair.innerText("h1"), "Pair desks");
   const links = await pair.locator("#pairs a").evaluateAll(items => items.map(a => a.href));
   const codes = await pair.locator("#passes code").allTextContents();
   assert.equal(links.length,2);
@@ -45,17 +47,21 @@ test("pair two separate browsers, scan QR and recover a lost committed reply", a
   await Promise.all([a.goto(links[0]),b.goto(links[1])]);
   await Promise.all([count(a,0),count(b,0)]);
   assert(!a.url().includes("#"));
-  assert.equal(await a.innerText("#station"),"Стойка A");
-  assert.equal(await b.innerText("#station"),"Стойка B");
+  assert.equal(await a.innerText("#station"),"Desk A");
+  assert.equal(await b.innerText("#station"),"Desk B");
   for (const p of [a,b]) {
-    assert.equal(await p.innerText("#network"),"Тренировка");
+    assert.equal(await p.innerText("#network"),"Practice");
+    assert.equal(await p.getAttribute("html", "lang"), "en");
+    assert.equal(await p.innerText("#scanner button:first-child"), "Scan QR");
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
   }
   await photo(a,0);
   await state(a,"admitted");
+  assert.equal(await a.innerText("#result"), "Entry granted");
   await scan(b,0);
   await state(b,"already_entered");
-  assert.match(await b.innerText("#info"),/Стойка A/);
+  assert.equal(await b.innerText("#result"), "Already checked in");
+  assert.match(await b.innerText("#info"),/Desk A/);
   await count(b,1);
   // Drop only the response after the real HTTP handler committed the entry.
   await a.route("**/check-in",async r=>{
@@ -73,6 +79,7 @@ test("pair two separate browsers, scan QR and recover a lost committed reply", a
   await a.unroute("**/resolve");
   await a.reload();
   await state(a,"recovered");
+  assert.equal(await a.innerText("#result"), "Check-in recovered");
   await count(a,2);
   assert.equal(await a.evaluate(()=>sessionStorage.getItem("doorlist.pending.v1")),null);
   if (process.env.SMOKE_SCREEN) await a.screenshot({path:path.resolve(process.env.SMOKE_SCREEN)});

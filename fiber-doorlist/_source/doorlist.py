@@ -75,12 +75,12 @@ def resolve(db, digest, attempt_id, desk="local"):
         "LEFT JOIN receipts r USING(code_digest) WHERE t.code_digest = ?", (digest,)
     ).fetchone()
     if not row or not row[0]:
-        return {"decision": "unconfirmed", "message": "Вход пока не подтверждён"}
+        return {"decision": "unconfirmed", "message": "Entry not yet confirmed"}
     admitted_at, winner, source = row
     details = {"admitted_at": admitted_at, "desk": source}
     if attempt_id and winner == attempt_id and source == desk:
-        return {**details, "decision": "recovered", "message": "Проверка восстановлена"}
-    return {**details, "decision": "already_entered", "message": "гость уже вошёл"}
+        return {**details, "decision": "recovered", "message": "Check-in recovered"}
+    return {**details, "decision": "already_entered", "message": "Already checked in"}
 
 
 def scan(db, code, attempt_id=None, desk="local", *, lookup=None):
@@ -88,13 +88,13 @@ def scan(db, code, attempt_id=None, desk="local", *, lookup=None):
     row = db.execute("SELECT payment_hash, admitted_at FROM tickets WHERE code_digest = ?",
                      (digest,)).fetchone()
     if row is None:
-        return {"decision": "unknown", "message": "Билет не найден"}
+        return {"decision": "unknown", "message": "Pass not found"}
     payment_hash, admitted_at = row
     if admitted_at:
         return resolve(db, digest, attempt_id, desk)
     result = (lookup or read_invoice)(payment_hash)
     if result["status"] != "Paid":
-        return {"decision": "denied", "message": "Оплата не подтверждена",
+        return {"decision": "denied", "message": "Payment not confirmed",
                 "invoice_status": result["status"]}
     # Keep the network call outside the write transaction. Commit the winner
     # and its receipt together, even if the HTTP response never reaches the desk.
@@ -111,7 +111,7 @@ def scan(db, code, attempt_id=None, desk="local", *, lookup=None):
                        (digest, attempt_id, desk))
         except sqlite3.IntegrityError as exc:
             raise AttemptConflict() from exc
-    return {"decision": "admitted", "message": "Вход разрешён", "invoice_status": "Paid",
+    return {"decision": "admitted", "message": "Entry granted", "invoice_status": "Paid",
             "admitted_at": timestamp, "desk": desk}
 
 

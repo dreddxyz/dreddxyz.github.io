@@ -49,7 +49,7 @@ def main():
     second = ticket("scan", code)
     if first["decision"] != "admitted" or first.get("invoice_status") != "Paid":
         raise RuntimeError(f"Unexpected paid scan: {first}")
-    if (second["decision"] != "already_entered" or second["message"] != "гость уже вошёл"
+    if (second["decision"] != "already_entered" or second["message"] != "Already checked in"
             or second["admitted_at"] != first["admitted_at"]):
         raise RuntimeError(f"Unexpected repeat scan: {second}")
     evidence = {"network": "CKB public testnet (Pudge)", "chain_hash": PUDGE, **lookup,
