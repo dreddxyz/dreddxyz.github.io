@@ -17,4 +17,9 @@ textarea { box-sizing: border-box; width: 100%; resize: vertical; border-radius:
 #feedback:empty { display: none; }
 .ticket[data-state="Used"] { background: #f4d096; }
 .ticket[data-state="Paid"] { background: #bdf2a9; }
+#pass-qr:not([hidden]) { display: block; width: min(100%, 288px); height: auto; margin: 18px auto; image-rendering: pixelated; }
+@media (max-width: 680px) {
+  .ticket[data-state="Paid"] { order: -1; }
+  .ticket-body { padding-inline: 16px; }
+}
 .ticket[data-state="Expired"], .ticket[data-state="Cancelled"] { background: #f6ccbf; }

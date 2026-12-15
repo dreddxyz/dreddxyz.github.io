@@ -1,0 +1,12 @@
+.door-scanner {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 10px;
+  margin-block: 14px;
+}
+.door-scanner button { background: #2a353d; border: 1px solid #637477; color: #edf3ef; padding: 8px; }
+.door-scanner button:hover:not(:disabled) { background: #35444d; }
+.door-scanner [hidden], .door-scanner p:empty { display: none; }
+.door-scanner video, .door-scanner p { grid-column: 1 / -1; }
+.door-scanner video { width: 100%; max-height: 45vh; background: #10161a; border-radius: 12px; }
+.door-scanner p { color: #c6d1cf; line-height: 1.4; margin: 0; }

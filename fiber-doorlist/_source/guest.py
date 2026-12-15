@@ -23,7 +23,8 @@ class Guest(Desk):
     serves_attendance = False
     hosts = {f"localhost:{PORT}", f"127.0.0.1:{PORT}"}
     files = {"/": ("guest.html", "text/html"), "/desk.css": ("desk.css", "text/css"),
-             "/guest.css": ("guest.css", "text/css"), "/guest.js": ("guest.js", "text/javascript")}
+             "/guest.css": ("guest.css", "text/css"), "/guest.js": ("guest.js", "text/javascript"),
+             "/vendor/qrcode.js": ("vendor/qrcode.js", "text/javascript")}
     actions = {"/reserve", "/status", "/pay"}
 
     def handle_action(self, db, token):

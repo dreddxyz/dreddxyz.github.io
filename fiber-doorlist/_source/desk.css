@@ -35,3 +35,39 @@ h2 { font-size: clamp(1.75rem, 3vw, 2.45rem); line-height: 1.05; letter-spacing:
 .ticket[data-state="already_entered"] { background: #f4d096; color: #352813; }
 .ticket:is([data-state="unknown"],[data-state="denied"],[data-state="error"]) { background: #f6ccbf; color: #432c25; }
 @media (max-width: 680px) { .desk { grid-template-columns: 1fr; gap: 14px; } .bar, main { width: calc(100% - 32px); } .intro { margin-bottom: 24px; } main { padding-block: 32px; } }
+[hidden] { display: none !important; }
+.desk-title { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.total { font-size: .95rem; text-align: center; color: #b7c2c0; }
+.total strong { display: block; color: #bef9ac; font-size: 2rem; font-variant-numeric: tabular-nums; }
+.organizer .desk > * { min-width: 0; }
+.organizer .ticket[data-state="recovered"] { background: #c6e4ff; color: #152e47; }
+.organizer .ticket-body button { background: #282039; color: white; margin-top: 12px; }
+.organizer .ticket-body #rescan { background: transparent; color: inherit; border: 1px solid; }
+.organizer #scanner { margin: 0 0 22px; }
+.organizer .ticket-body { overflow-wrap: anywhere; }
+.organizer #info { white-space: pre-line; }
+#pairs { grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); }
+#pairs a, #passes article { display: grid; justify-items: center; padding: 24px; gap: 18px;
+  background: #1a2328; border: 1px solid #374146; border-radius: 16px; color: #bef9ac; font-weight: bold; }
+.pair img { max-width: 100%; width: 260px; image-rendering: pixelated; }
+#practice { margin-top: 36px; line-height: 1.6; }
+#passes { margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,300px),1fr)); gap: 14px; }
+#passes code { user-select: all; overflow-wrap: anywhere; color: #eef4ed; }
+@media (max-width:680px) {
+  .organizer .bar { min-height: 58px; }
+  .organizer .network { text-align: right; font-size: .77rem; }
+  .organizer .brand { white-space: nowrap; font-size: .96rem; }
+  .organizer main { padding-block: 20px; }
+  .organizer h1 { font-size: clamp(1.48rem,6.8vw,2.4rem); }
+  .organizer .context { margin-bottom: 5px; font-size: .78rem; }
+  .organizer .intro { font-size: .9rem; margin: 10px 0 16px; }
+  .organizer .ticket { grid-row: 1; }
+  .organizer .ticket-head { display: none; }
+  .organizer .ticket-body { padding: 18px; min-height: 125px; }
+  .organizer #mark { float: left; width: 28px; height: 28px; margin-right: 10px; }
+  .organizer #result { margin: 2px 0 12px; font-size: 1.4rem; }
+  .organizer #info { clear: both; font-size: .94rem; }
+  .organizer form { padding: 16px; }
+  .organizer #scanner { grid-template-columns: 1fr 1fr; margin-bottom: 16px; }
+  .organizer #scanner button { font-size: .9rem; }
+}

@@ -10,12 +10,40 @@ const views = {
   Open: ["Оплата билета", "Можно оплатить с локального тестового кошелька или скопировать счёт для своего.", "Оплатить 1 тестовый CKB", "Ожидает оплаты"],
   Sending: ["Проверяем оплату", "Ждём подтверждения от узла организатора.", "", "Платёж обрабатывается"],
   Received: ["Проверяем оплату", "Ждём подтверждения от узла организатора.", "", "Платёж обрабатывается"],
-  Paid: ["Билет готов", "Покажите код организатору. Билет сохранится в этом браузере.", "", "Оплачен"],
+  Paid: ["Билет готов", "Покажите код волонтёру на входе. Не пересылайте его другим людям.", "", "Оплачен"],
   Used: ["Вы уже вошли", "Организатор зарегистрировал вход по этому билету.", "Получить другой билет", "Использован"],
   Expired: ["Срок счёта истёк", "Для оплаты получите новый билет.", "Получить новый билет", "Счёт истёк"],
   Cancelled: ["Счёт отменён", "Для оплаты получите новый билет.", "Получить новый билет", "Счёт отменён"],
   Unknown: ["Билет не найден", "Получите новый билет для этого воркшопа.", "Получить новый билет", "Билет не найден"],
 };
+
+function drawPass(code) {
+  const canvas = el("pass-qr");
+  canvas.hidden = true;
+  canvas.width = 0;
+  if (!code || !window.qrcode) return;
+  try {
+    const qr = window.qrcode(0, "M");
+    qr.addData("fiber-doorlist:v1:" + code, "Byte");
+    qr.make();
+    const size = qr.getModuleCount();
+    const quiet = 4;
+    const unit = 12;
+    canvas.width = canvas.height = (size + 2 * quiet) * unit;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#000";
+    for (let row = 0; row < size; row++) {
+      for (let col = 0; col < size; col++) {
+        if (qr.isDark(row, col)) ctx.fillRect((col + quiet) * unit, (row + quiet) * unit, unit, unit);
+      }
+    }
+    canvas.hidden = false;
+  } catch {
+    // The text code remains usable if canvas rendering is unavailable.
+  }
+}
 
 function render(data) {
   status = data.status;
@@ -30,7 +58,11 @@ function render(data) {
   el("external").hidden = status !== "Open";
   el("invoice").value = data.invoice || "";
   el("pass").hidden = status !== "Paid";
-  el("entry").value = data.code || "";
+  const code = status === "Paid" ? data.code : "";
+  if (el("entry").value !== code) {
+    drawPass(code);
+    el("entry").value = code;
+  }
   el("hint").hidden = status === "Paid";
   el("hint").textContent = data.admitted_at
     ? "Время входа — " + new Date(data.admitted_at).toLocaleTimeString("ru-RU")
