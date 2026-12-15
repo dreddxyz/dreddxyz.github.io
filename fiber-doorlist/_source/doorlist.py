@@ -64,30 +64,55 @@ def read_invoice(payment_hash):
     return result
 
 
-def scan(db, code):
+class AttemptConflict(Exception):
+    """An admission attempt cannot be reused for another ticket."""
+
+
+def resolve(db, digest, attempt_id, desk="local"):
+    """Read only. A retry or a status poll must never create a second green light."""
+    row = db.execute(
+        "SELECT t.admitted_at, r.attempt_id, r.desk FROM tickets t "
+        "LEFT JOIN receipts r USING(code_digest) WHERE t.code_digest = ?", (digest,)
+    ).fetchone()
+    if not row or not row[0]:
+        return {"decision": "unconfirmed", "message": "Вход пока не подтверждён"}
+    admitted_at, winner, source = row
+    details = {"admitted_at": admitted_at, "desk": source}
+    if attempt_id and winner == attempt_id and source == desk:
+        return {**details, "decision": "recovered", "message": "Проверка восстановлена"}
+    return {**details, "decision": "already_entered", "message": "гость уже вошёл"}
+
+
+def scan(db, code, attempt_id=None, desk="local"):
+    digest = pass_digest(code)
     row = db.execute("SELECT payment_hash, admitted_at FROM tickets WHERE code_digest = ?",
-                     (pass_digest(code),)).fetchone()
+                     (digest,)).fetchone()
     if row is None:
         return {"decision": "unknown", "message": "Билет не найден"}
     payment_hash, admitted_at = row
-    used = {"decision": "already_entered", "message": "гость уже вошёл"}
     if admitted_at:
-        return {**used, "admitted_at": admitted_at}
+        return resolve(db, digest, attempt_id, desk)
     result = read_invoice(payment_hash)
     if result["status"] != "Paid":
         return {"decision": "denied", "message": "Оплата не подтверждена",
                 "invoice_status": result["status"]}
-    timestamp = datetime.now(timezone.utc).isoformat()
+    # Keep the network call outside the write transaction. Commit the winner
+    # and its receipt together, even if the HTTP response never reaches the desk.
     with db:
+        db.execute("BEGIN IMMEDIATE")
+        timestamp = datetime.now(timezone.utc).isoformat()
         changed = db.execute("UPDATE tickets SET admitted_at = ? "
                              "WHERE payment_hash = ? AND admitted_at IS NULL",
                              (timestamp, payment_hash)).rowcount
         if not changed:
-            previous, = db.execute("SELECT admitted_at FROM tickets WHERE payment_hash = ?",
-                                   (payment_hash,)).fetchone()
-            return {**used, "admitted_at": previous}
+            return resolve(db, digest, attempt_id, desk)
+        try:
+            db.execute("INSERT INTO receipts (code_digest, attempt_id, desk) VALUES (?, ?, ?)",
+                       (digest, attempt_id, desk))
+        except sqlite3.IntegrityError as exc:
+            raise AttemptConflict() from exc
     return {"decision": "admitted", "message": "Вход разрешён", "invoice_status": "Paid",
-            "admitted_at": timestamp}
+            "admitted_at": timestamp, "desk": desk}
 
 
 def open_tickets():
@@ -95,6 +120,8 @@ def open_tickets():
     db = sqlite3.connect(DB)
     db.execute("CREATE TABLE IF NOT EXISTS tickets (code_digest TEXT PRIMARY KEY, "
                "payment_hash TEXT NOT NULL UNIQUE, admitted_at TEXT)")
+    db.execute("CREATE TABLE IF NOT EXISTS receipts (code_digest TEXT PRIMARY KEY, "
+               "attempt_id TEXT UNIQUE, desk TEXT NOT NULL)")
     return db
 
 
