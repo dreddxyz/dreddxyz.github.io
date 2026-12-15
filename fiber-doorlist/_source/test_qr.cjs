@@ -114,4 +114,3 @@ test("A missing QR encoder leaves the text fallback available", () => {
   assert.equal(h.canvas.hidden, true);
   assert.equal(h.elements.entry.value, pass);
 });
-

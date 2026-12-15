@@ -20,6 +20,7 @@ FILES = {"/": ("organizer.html", "text/html"),
 
 
 class Desk(BaseHTTPRequestHandler):
+    timeout = 20
     hosts = HOSTS
     files = FILES
     actions = {"/check-in", "/resolve"}
@@ -27,6 +28,7 @@ class Desk(BaseHTTPRequestHandler):
     scheme = "http"
     desk_id = "local"
     require_attempt = False
+    invoice_lookup = None
 
     def authorized(self):
         # The default listener is loopback-only.
@@ -37,7 +39,7 @@ class Desk(BaseHTTPRequestHandler):
         return db.execute("SELECT COUNT(admitted_at) FROM tickets").fetchone()[0]
 
     def handle_action(self, db, code, attempt_id=None):
-        decision = scan(db, code, attempt_id, self.desk_id)
+        decision = scan(db, code, attempt_id, self.desk_id, lookup=self.invoice_lookup)
         return {**decision, "attendance": self.attendance(db)}
 
     def reply(self, status, body, media_type):
@@ -73,6 +75,15 @@ class Desk(BaseHTTPRequestHandler):
         self.reply(200, (Path(__file__).parent / name).read_bytes(), media_type)
 
     def do_POST(self):
+        # Consume a bounded request before replying, including on rejected
+        # requests. Closing with unread bytes can discard the HTTP error.
+        try:
+            length = int(self.headers["Content-Length"] or 0)
+            if not 0 < length <= 1024:
+                return self.send_error(400)
+            body = self.rfile.read(length)
+        except ValueError:
+            return self.send_error(400)
         if self.path not in self.actions:
             return self.send_error(404)
         host = self.headers.get("Host")
@@ -83,10 +94,7 @@ class Desk(BaseHTTPRequestHandler):
         if self.headers.get_content_type() != "application/json":
             return self.send_error(415)
         try:
-            length = int(self.headers["Content-Length"] or 0)
-            if not 0 < length <= 1024:
-                return self.send_error(400)
-            data = json.loads(self.rfile.read(length))
+            data = json.loads(body)
             if not isinstance(data, dict):
                 return self.send_error(400)
             attempt = data.get("attempt_id")

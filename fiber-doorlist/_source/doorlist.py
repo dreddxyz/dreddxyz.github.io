@@ -83,7 +83,7 @@ def resolve(db, digest, attempt_id, desk="local"):
     return {**details, "decision": "already_entered", "message": "гость уже вошёл"}
 
 
-def scan(db, code, attempt_id=None, desk="local"):
+def scan(db, code, attempt_id=None, desk="local", *, lookup=None):
     digest = pass_digest(code)
     row = db.execute("SELECT payment_hash, admitted_at FROM tickets WHERE code_digest = ?",
                      (digest,)).fetchone()
@@ -92,7 +92,7 @@ def scan(db, code, attempt_id=None, desk="local"):
     payment_hash, admitted_at = row
     if admitted_at:
         return resolve(db, digest, attempt_id, desk)
-    result = read_invoice(payment_hash)
+    result = (lookup or read_invoice)(payment_hash)
     if result["status"] != "Paid":
         return {"decision": "denied", "message": "Оплата не подтверждена",
                 "invoice_status": result["status"]}
