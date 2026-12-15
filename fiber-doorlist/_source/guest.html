@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Билет гостя · Fiber Doorlist</title>
+  <link rel="stylesheet" href="/desk.css">
+  <link rel="stylesheet" href="/guest.css">
+  <script src="/guest.js" defer></script>
+</head>
+<body>
+  <header><div class="bar"><div class="brand"><i aria-hidden="true">F</i> Fiber <b>Doorlist</b></div><span class="network">Pudge Testnet</span></div></header>
+  <main>
+    <p class="context">Билет гостя</p>
+    <h1>Воркшоп Fiber</h1>
+    <p class="intro">Один билет на одного гостя. После оплаты покажите код организатору на входе.</p>
+    <div class="desk">
+      <section class="controls">
+        <h2 id="title">Получить билет</h2>
+        <p id="help">Стоимость участия — 1 тестовый CKB.</p>
+        <button id="action" disabled>Получить билет</button>
+        <details id="external" hidden>
+          <summary>Оплатить своим Fiber-кошельком</summary>
+          <label for="invoice">Счёт в сети Pudge</label>
+          <textarea id="invoice" rows="3" readonly></textarea>
+          <button class="secondary" id="copyInvoice">Скопировать счёт</button>
+        </details>
+        <p id="feedback" role="status"></p>
+      </section>
+      <section class="ticket" aria-label="Ваш билет">
+        <div class="ticket-head">Fiber Workshop <span>1 гость</span></div>
+        <div class="ticket-body" aria-live="polite">
+          <p class="caption">Статус билета</p><h2 id="state">Ожидает оформления</h2>
+          <p id="hint">Код появится после оплаты.</p>
+          <div id="pass" hidden><label for="entry">Код для входа</label>
+            <textarea id="entry" rows="2" readonly></textarea>
+            <button class="secondary" id="copyCode">Скопировать код</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

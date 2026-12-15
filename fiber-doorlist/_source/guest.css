@@ -1,0 +1,20 @@
+.controls { min-width: 0; padding: clamp(22px,3vw,36px); background: #1a2328; border: 1px solid #374146; border-radius: 18px; }
+.controls h2 { font-size: 1.55rem; margin-top: 0; }
+.controls p, #hint { line-height: 1.55; }
+.controls p { color: #c6d1cf; }
+.controls button { margin-top: 6px; }
+.controls details { margin-top: 20px; }
+summary { cursor: pointer; }
+details label { display: block; margin-top: 14px; }
+textarea { box-sizing: border-box; width: 100%; resize: vertical; border-radius: 7px; padding: 12px; font: 1rem/1.5 Consolas, monospace; }
+#invoice { background: #11181c; color: #e4ece7; margin: 6px 0; }
+.secondary { background: transparent; border: 1px solid currentColor; color: inherit; }
+.secondary:hover { background: #80808022; }
+.caption { margin: 0; font-size: .9rem; }
+.ticket { align-self: start; }
+.ticket-body { min-height: 160px; }
+#entry { resize: none; background: #ffffff88; border: 1px solid #55744c; color: #153015; font-size: 1.2rem; margin: 8px 0; }
+#feedback:empty { display: none; }
+.ticket[data-state="Used"] { background: #f4d096; }
+.ticket[data-state="Paid"] { background: #bdf2a9; }
+.ticket[data-state="Expired"], .ticket[data-state="Cancelled"] { background: #f6ccbf; }
