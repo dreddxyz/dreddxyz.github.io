@@ -21,7 +21,7 @@ article{display:flex;flex-direction:column;border-radius:16px;overflow:hidden}.s
 output{font:600 1.15rem monospace;margin-bottom:16px}#reset{background:transparent;color:#d6c1f8;text-decoration:underline;padding:12px 0}
 [hidden]{display:none!important}.technical{padding:8px 0 48px}.technical h2{font-size:1.6rem}footer{border-width:1px 0 0;padding:20px 0;color:#becbc6}
 @media(max-width:780px){.hero{grid-template-columns:1fr}.hero h1 br{display:none}.hero h1 br:after{content:" "}.wrap{width:calc(100% - 32px)}.pair{grid-template-columns:1fr}.hero{padding:36px 0}.body{padding:19px}.nav{min-height:60px}}
-.nav nav,.languages{display:flex;align-items:center;gap:12px}.languages{gap:2px;border:1px solid #435255;padding:2px;border-radius:8px}.languages button{padding:6px 9px;border-radius:5px;font-size:.875rem;background:transparent;color:#dce3df}.languages button[aria-pressed=true]{background:#bcf5ac;color:#132317}.guest .stub b{font:inherit}@media(max-width:480px){.nav{flex-wrap:wrap;gap:6px;padding-block:6px}.nav nav{gap:6px;flex-wrap:wrap}}
+.guest .stub b{font:inherit}@media(max-width:480px){.nav{flex-wrap:wrap;gap:6px;padding-block:6px}.nav nav{gap:6px;flex-wrap:wrap}}
 
 /* The pass artwork shares its color and paper treatment with the guest ticket. */
 :root { --mint:#bef3a7; --lilac:#d3bcf6; --ground:#11181b }
@@ -32,7 +32,7 @@ header { background:#11181bf2 }
 .hero h1 em { display:block; font-style:normal; color:var(--mint) }
 .hero-actions { display:flex; flex-wrap:wrap; gap:16px 24px; align-items:center }
 .hero-actions>a:last-child { color:#e4d7f0 }
-.pass-stage { isolation:isolate; position:relative; display:grid; place-items:center; overflow:hidden; min-height:285px; aspect-ratio:1.75; border:1px solid #495355; border-radius:18px; background:radial-gradient(ellipse at 52% 55%,#44384c 0,transparent 62%),radial-gradient(circle,#9cbc9a35 .75px,transparent 1px) 0 0/7px 7px,#171e20 }
+.pass-stage { isolation:isolate; position:relative; display:grid; place-items:center; overflow:hidden; width:100%; min-width:0; min-height:285px; aspect-ratio:1.75; border:1px solid #495355; border-radius:18px; background:radial-gradient(ellipse at 52% 55%,#44384c 0,transparent 62%),radial-gradient(circle,#9cbc9a35 .75px,transparent 1px) 0 0/7px 7px,#171e20 }
 .threads { position:absolute; inset:0; width:100%; height:100%; fill:none; stroke-width:1.6; stroke-dasharray:1 5; stroke-linecap:round }
 .thread-mint { stroke:var(--mint) }.thread-lilac { stroke:var(--lilac) }
 .hero-ticket { width:64%; display:grid; grid-template-columns:1fr 24%; transform:rotate(-9deg); color:#282134; filter:drop-shadow(0 13px 10px #0a0c0c80); font-family:Consolas,monospace }
@@ -54,7 +54,26 @@ header { background:#11181bf2 }
 #walkthrough { border:0; margin:0; padding:0; min-width:0 }
 .loading-note { display:flex; flex-wrap:wrap; gap:12px; align-items:center; background:#1d282c; padding:12px 16px; border-radius:9px; margin-top:12px }
 .loading-note i { padding:0 6px; border-radius:4px; background:var(--mint); color:var(--ground); font-weight:800 }
-.guest .body,.desk .body { min-height:250px }
+.guest .body,.desk .body { min-height:272px }
+.guest .body { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:start }
+.guest .body button { grid-column:1/-1; justify-self:start; align-self:end }
+.pass-copy p { margin-bottom:12px }
+.pass-copy output { display:block; font-size:clamp(.88rem,1.45vw,1.12rem); margin:0 }
+.demo-qr { text-align:center; font:600 .78rem/1.3 Consolas,monospace }
+.demo-qr canvas { display:block; width:clamp(104px,11vw,148px); border-radius:8px; margin-bottom:6px; image-rendering:pixelated }
+.demo-qr small { font-size:inherit }
+.pair .stub { min-height:70px }
+.desk .stub { padding:10px 20px; gap:8px }
+#desks { display:flex; background:#0f171a80; border-radius:9px; padding:3px; gap:3px }
+#desks button { font:inherit; min-height:42px; padding:6px 12px; background:transparent; color:inherit; border-radius:6px }
+#desks [aria-pressed=true] { background:#ded3f3; color:#29203a }
+.check-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:auto }
+.check-actions button { min-height:46px; padding:11px 15px }
+.desk .body p { line-height:1.45; margin-bottom:16px }
+#drop { border:1px solid #68817a; background:transparent; color:#d5e0dc; font-size:.92rem }
+.desk[data-state=pending] { background:#322d24; border-color:#a48c60 }
+.desk[data-state=pending] h3 { color:#f4d096 }
+.desk[data-state=recovered] h3 { color:#ded3f3 }
 .guest .stub { background:#cbb6e6 }.desk .stub { color:#ddd1ec }
 #attendance { display:inline-block; min-width:1ch; font-variant-numeric:tabular-nums }
 .desk[data-state=ok] { background:#1b332a }.desk[data-state=used],.desk[data-state=unpaid] { background:#322d24; border-color:#a48c60 }
@@ -78,8 +97,19 @@ header { background:#11181bf2 }
   .hero,.technical { grid-template-columns:1fr }.hero { gap:28px }
   .pass-stage { min-height:0; max-height:330px }.hero-ticket { max-width:350px }
   .technical { gap:20px }.journey li { gap:5px }
+  .guest .body { min-height:212px }
+  .desk .body { min-height:260px }
 }
 @media(max-width:420px) {
   .ticket-face { gap:4px }.ticket-face strong { font-size:2rem }
   .journey { font-size:.8rem }.journey li:not(:last-child)::after { margin-inline:3px 6px }
+  .desk .stub { padding:9px 14px; font-size:.8rem }
+  #desks button { padding:6px 8px }
+  .guest .body { gap:10px; padding:16px }
+  .demo-qr canvas { width:92px }
+  .demo-qr small { font-size:.68rem }
+  .pass-copy h3 { font-size:1.35rem }
+  .desk .body p { font-size:.94rem }
+  .check-actions { width:100% }
+  .check-actions button { width:100% }
 }

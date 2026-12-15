@@ -20,3 +20,9 @@ The organizer's **Checked in** count increases once per admitted pass. Select **
 The [English demo](https://dreddxyz.github.io/fiber-doorlist/demo.mp4?v=en-20261205) shows two guests paying separate invoices of 1 test CKB each on Pudge. The merchant reported `Paid` and the payer reported `Success` for both. The desk started at zero, admitted the first guest, rejected a repeat scan with the original entry time, then admitted the second guest. Attendance went from 0 to 1 to 1 to 2 and stayed at 2 after reloading the desk. The [December 5 recording receipt](https://dreddxyz.github.io/fiber-doorlist/pudge-attendance-en.json) contains both Fiber payment hashes, fees, scan decisions and admission times. The [December 4 receipt](https://dreddxyz.github.io/fiber-doorlist/pudge-attendance.json) documents the earlier run.
 
 The [registration-period snapshot](https://github.com/dreddxyz/dreddxyz.github.io/tree/2bf5717f29e7c977601a6de005a3fca12b542a57/fiber-doorlist) preserves the preview and recording as published before the December 4 hackathon build period.
+
+## Try two desks in one tab
+
+After **Simulate payment**, select **Simulate lost reply** on Desk A. Switch to Desk B and check the same pass. It will show the original entry and count one guest. Switch back to Desk A and choose **Recover result** to see its confirmation without counting a second guest. Refreshing the tab preserves a pending reply.
+
+These desks share browser state for the walkthrough. The preview QR is marked as a demo and cannot open a real door.
