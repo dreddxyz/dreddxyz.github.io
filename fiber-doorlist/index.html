@@ -32,7 +32,7 @@
     <section id="preview" aria-labelledby="preview-title">
       <p class="label" data-ru="Интерактивное демо">Interactive preview</p>
       <h2 id="preview-title" data-ru="Побудь гостем и организатором">Try both sides of the door</h2>
-      <p class="note" data-ru="Демо имитирует оплату в браузере. Посмотреть реальный платёж между двумя узлами Fiber можно в записи ниже.">Try a simulated payment in your browser. The recording below shows the same pass flow with two Fiber nodes on testnet.</p>
+      <p class="note" data-ru="Оплата и обе стойки имитируются в одной вкладке. Попробуйте проверить один билет на разных стойках или потерять ответ при входе. Реальные платежи в тестовой сети показаны в видео ниже.">Payment and both desks are simulated in this tab. Try the same pass at two desks or lose a reply during check-in. The video below shows real testnet payments.</p>
       <noscript>Enable JavaScript to try the walkthrough, or watch the video below. / Для демо включите JavaScript или посмотрите видео ниже.</noscript>
       <div id="preview-loading" class="loading-note" hidden role="status">
         <i aria-hidden="true">F</i><span id="boot-copy"></span><button type="button" id="boot-retry" hidden></button>
@@ -43,14 +43,23 @@
       </ol>
       <div class="pair">
         <article class="guest"><div class="stub"><b data-ru="Билет гостя">Guest pass</b> <span data-ru="1 место">1 seat</span></div>
-          <div class="body"><h3 data-ru="Воркшоп Fiber">Fiber workshop</h3><p id="pass-status" role="status">Reserve a seat to get a sample invoice.</p>
-            <output id="code" hidden></output><button id="guest-action" type="button">Reserve pass</button>
+          <div class="body"><div class="pass-copy"><h3 data-ru="Воркшоп Fiber">Fiber workshop</h3><p id="pass-status" role="status">Reserve a seat to get a sample invoice.</p>
+            <output id="code" hidden></output></div>
+            <div class="demo-qr" hidden><canvas id="qr" aria-hidden="true"></canvas><small data-ru="Только для демо">Preview only</small></div>
+            <button id="guest-action" type="button">Reserve pass</button>
             <button id="next-guest" type="button" hidden data-ru="Следующий гость">Next guest</button></div>
         </article>
-        <article class="desk"><div class="stub"><span data-ru="Стойка организатора">Organizer desk</span>
+        <article class="desk"><div class="stub">
+          <div id="desks" role="group" aria-label="Organizer desk">
+            <button type="button" data-desk="A" aria-pressed="true" data-ru="Стойка A">Desk A</button>
+            <button type="button" data-desk="B" aria-pressed="false" data-ru="Стойка B">Desk B</button>
+          </div>
           <span><span data-ru="Вошли">Checked in</span> · <strong id="attendance">0</strong></span></div>
-          <div class="body"><h3 id="decision" aria-live="polite">Check a pass</h3><p id="detail">Reserve the guest pass to start checking it.</p>
-            <button id="check" type="button" disabled data-ru="Проверить билет">Check this pass</button></div>
+          <div class="body"><div role="status" aria-atomic="true"><h3 id="decision">Check a pass</h3><p id="detail">Reserve the guest pass to start checking it.</p></div>
+            <div class="check-actions">
+              <button id="check" type="button" disabled>Check this pass</button>
+              <button id="drop" type="button" disabled data-ru="Имитировать потерю ответа">Simulate lost reply</button>
+            </div></div>
         </article>
       </div>
       <button type="button" id="reset" hidden data-ru="Начать заново">Reset walkthrough</button>
@@ -74,6 +83,7 @@
       </figure></section>
   </main>
   <footer><div class="wrap">Fiber Doorlist · Dredd Xyz</div></footer>
+  <script async src="vendor/qrcode.js" id="qr-library"></script>
   <script>
     (() => {
       const notice = document.getElementById("preview-loading");
