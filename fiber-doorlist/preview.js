@@ -7,33 +7,27 @@ const qrBox = document.querySelector(".demo-qr");
 const qrCanvas = document.getElementById("qr");
 const reset = document.getElementById("reset");
 const passStatus = document.getElementById("pass-status");
-const staticCopy = [...document.querySelectorAll("[data-ru]")].map(node => ({
-  node, en: node.textContent, ru: node.dataset.ru
-}));
-const meta = document.querySelector('meta[name="description"]');
-const enDescription = meta.content;
 const states = {
-  new: ["Reserve a seat to get a sample invoice.", "Получите билет, чтобы открыть тестовый счёт."],
-  open: ["Sample invoice open · 1 test CKB", "Открыт тестовый счёт · 1 тестовый CKB"],
-  paid: ["Paid in preview. Check this pass at either desk.", "Билет оплачен в демо. Проверьте его на любой стойке."],
-  waiting: ["Waiting for the desk to confirm.", "Ждём подтверждения от стойки."],
-  used: ["Checked in at {time}.", "Время входа — {time}."]
+  new: "Reserve a seat to get a sample invoice.",
+  open: "Sample invoice open · 1 test CKB",
+  paid: "Paid in preview. Check this pass at either desk.",
+  waiting: "Waiting for the desk to confirm.",
+  used: "Checked in at {time}."
 };
 const deskCopy = {
-  new: [["Check a pass", "Проверка билета"], ["Reserve the guest pass to start checking it.", "Для начала получите билет гостя."]],
-  open: [["Ready to check", "Можно проверить билет"], ["Try checking before and after payment.", "Проверьте билет до и после оплаты."]],
-  paid: [["Ready to check", "Билет готов"], ["Check the pass or simulate a reply lost after check-in.", "Проверьте билет или смоделируйте потерю ответа."]],
-  unpaid: [["Awaiting payment", "Ожидает оплаты"], ["This invoice is still open. The guest cannot enter.", "Счёт пока открыт. Вход доступен после оплаты."]],
-  ok: [["Entry granted", "Вход разрешён"], ["Desk {desk} admitted this pass at {time}. Try it at the other desk.", "Стойка {desk} отметила вход в {time}. Проверьте билет на другой стойке."]],
-  other: [["Check the pass", "Проверка билета"], ["Both desks share the guest list.", "У стоек общий список."]],
-  pending: [["Reply lost", "Ответ потерян"], ["Hold entry until you recover the result of this check.", "До восстановления ответа гостя не пропускайте."]],
-  recovered: [["Check-in recovered", "Запись найдена"], ["Desk {desk} logged this check at {time}. The count stayed the same.", "Стойка {desk} отметила вход в {time}. Счётчик не изменился."]],
-  used: [["Already checked in", "Гость уже вошёл"], ["First entry at {time}, desk {desk}. No re-entry.", "Вход в {time}, стойка {desk}. Повторный вход закрыт."]]
+  new: ["Check a pass", "Reserve the guest pass to start checking it."],
+  open: ["Ready to check", "Try checking before and after payment."],
+  paid: ["Ready to check", "Check the pass or simulate a reply lost after check-in."],
+  unpaid: ["Awaiting payment", "This invoice is still open. The guest cannot enter."],
+  ok: ["Entry granted", "Desk {desk} admitted this pass at {time}. Try it at the other desk."],
+  other: ["Check the pass", "Both desks share the guest list."],
+  pending: ["Reply lost", "Hold entry until you recover the result of this check."],
+  recovered: ["Check-in recovered", "Desk {desk} logged this check at {time}. The count stayed the same."],
+  used: ["Already checked in", "First entry at {time}, desk {desk}. No re-entry."]
 };
 const storageKey = "fiber-doorlist:walkthrough:v1";
 let state = "new", decision = "new", admittedAt = "", passCode = "", attendance = 0;
 let desk = "A", firstDesk = "", replyLost = false;
-let language = new URL(location.href).searchParams.get("lang") === "ru" ? "ru" : "en";
 
 function saveWalkthrough() {
   try {
@@ -56,8 +50,8 @@ function restoreWalkthrough() {
   } catch { /* Start a fresh walkthrough when no usable snapshot is available. */ }
 }
 
-function translate(pair) {
-  return pair[language === "ru" ? 1 : 0].replace("{time}", admittedAt).replace("{desk}", firstDesk);
+function formatEntry(text) {
+  return text.replace("{time}", admittedAt).replace("{desk}", firstDesk);
 }
 function renderQr() {
   qrBox.hidden = !passCode || typeof window.qrcode !== "function";
@@ -92,10 +86,10 @@ function renderTicket() {
   });
   document.querySelector(".pass-stage").dataset.pass = replyLost ? "paid" : state;
   document.getElementById("ticket-mark").textContent = state === "used" && !replyLost ? "✓" : "F";
-  passStatus.textContent = translate(states[replyLost ? "waiting" : state]);
-  guest.textContent = translate(state === "new" ? ["Reserve pass", "Получить билет"] : ["Simulate payment", "Имитировать оплату"]);
+  passStatus.textContent = formatEntry(states[replyLost ? "waiting" : state]);
+  guest.textContent = state === "new" ? "Reserve pass" : "Simulate payment";
   check.disabled = state === "new";
-  check.textContent = translate(waiting ? ["Recover result", "Восстановить ответ"] : ["Check this pass", "Проверить билет"]);
+  check.textContent = waiting ? "Recover result" : "Check this pass";
   desks.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.desk === desk)));
   drop.disabled = state !== "paid";
   reset.hidden = state === "new" && attendance === 0;
@@ -106,29 +100,10 @@ function renderTicket() {
   renderQr();
   guest.hidden = state === "paid" || state === "used";
   document.querySelector(".desk").dataset.state = decision;
-  document.getElementById("decision").textContent = translate(deskCopy[decision][0]);
-  document.getElementById("detail").textContent = translate(deskCopy[decision][1]) +
-    (replyLost && !waiting ? translate([" Recover at desk {desk}.", " Вернитесь на стойку {desk}."]) : "");
+  document.getElementById("decision").textContent = formatEntry(deskCopy[decision][0]);
+  document.getElementById("detail").textContent = formatEntry(deskCopy[decision][1]) +
+    (replyLost && !waiting ? ` Recover at desk ${firstDesk}.` : "");
 }
-function renderLanguage() {
-  document.documentElement.lang = language;
-  document.title = translate(["Fiber Doorlist — Workshop check-in", "Fiber Doorlist — Вход на воркшоп"]);
-  meta.content = translate([enDescription, "Билет на воркшоп с оплатой через Fiber и однократным входом. Видео из тестовой сети Pudge и интерактивное демо."]);
-  document.querySelector("video").setAttribute("aria-label", translate(["Fiber Doorlist demonstration on Pudge testnet", "Демонстрация Fiber Doorlist в тестовой сети Pudge"]));
-  document.querySelector("nav").setAttribute("aria-label", translate(["Navigation", "Навигация"]));
-  document.getElementById("desks").setAttribute("aria-label", translate(["Organizer desk", "Стойка организатора"]));
-  staticCopy.forEach(item => { item.node.textContent = item[language]; });
-  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === language)));
-  renderTicket();
-  renderMedia();
-}
-document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => {
-  language = b.dataset.lang;
-  const url = new URL(location.href);
-  url.searchParams.set("lang", language);
-  history.replaceState(null, "", url);
-  renderLanguage();
-}));
 guest.addEventListener("click", () => {
   if (state === "new") state = "open";
   else if (state === "open") {
@@ -150,7 +125,7 @@ desks.forEach(button => button.addEventListener("click", () => {
 function checkPass(loseReply) {
   if (state === "open") decision = "unpaid";
   else if (state === "paid") {
-    admittedAt = new Date().toLocaleTimeString(language === "ru" ? "ru-RU" : "en-GB", {hour12:false});
+    admittedAt = new Date().toLocaleTimeString("en-GB", {hour12:false});
     state = "used";
     attendance++;
     firstDesk = desk;
@@ -193,8 +168,8 @@ function renderMedia() {
   retryVideo.hidden = mediaState !== "error";
   message.dataset.state = mediaState;
   document.getElementById("media-label").textContent = mediaState === "error"
-    ? translate(["The video couldn’t load. Try again or open the video below.", "Видео не загрузилось. Попробуйте ещё раз или откройте его по ссылке ниже."])
-    : mediaState === "waiting" ? translate(["Loading testnet recording…", "Загружаем запись из тестовой сети…"]) : "";
+    ? "The video couldn’t load. Try again or open the video below."
+    : mediaState === "waiting" ? "Loading testnet recording…" : "";
 }
 function setMediaState(state) {
   clearTimeout(waitingTimer);
@@ -217,5 +192,6 @@ retryVideo.addEventListener("click", () => {
   video.play().catch(() => setMediaState(video.error ? "error" : "ready"));
 });
 restoreWalkthrough();
-renderLanguage();
+renderTicket();
+renderMedia();
 document.getElementById("walkthrough").disabled = false;
