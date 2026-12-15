@@ -4,6 +4,45 @@ One paid workshop pass admits one guest. The guest reserves a pass and pays a 1 
 
 The [browser preview](https://dreddxyz.github.io/fiber-doorlist/) simulates checkout. The [video](https://dreddxyz.github.io/fiber-doorlist/demo.mp4) shows actual Pudge payments. The steps below run the guest and organizer services against your own local Pudge nodes.
 
+## Start here without a wallet
+
+Extract the ZIP and open a terminal in the folder containing this README. Run these commands with Python 3.9+ (on Windows, use `python` instead of `python3`).
+
+```bash
+python3 rehearsal.py
+python3 phones.py --practice
+```
+
+The first command runs [the 20-guest HTTP rehearsal](PILOT.md). It should print `final_attendance: 20`, one winning scan, one duplicate and a recovered response. The second command starts a separate, interactive practice workshop with **simulated invoices** in a temporary database. No CKB, network connection or camera is needed.
+
+1. Open [the private pairing screen](http://127.0.0.1:18242/) on this computer. Open desk A and desk B in their own tabs. Each tab gets its own volunteer key.
+2. Select the code beneath the first practice QR and paste it at desk A. Press **Проверить билет** (Check pass). Alternatively choose **Выбрать фото** (Choose photo) and select the QR image. Green means one admission.
+3. Check that pass at B. The amber result shows the first desk and original time. Both counters settle at one within five seconds. The blue result is a recovered record, never another admission.
+4. Stop the process with Ctrl+C. This revokes the links and discards the practice workshop. The Pudge database remains untouched.
+
+## Pair two phones
+
+Run the following on a computer reachable from both phones. Replace the example address with its private LAN IPv4 address. Provide a TLS certificate and private key for a hostname that resolves to that address and is trusted by both phones. Omit `--host` if the certificate covers the IP itself. Keep key files outside this folder. Use a private network without client isolation. Do not ignore certificate warnings.
+
+```bash
+python3 phones.py --practice --bind 192.168.1.20 --host desk.example.org \
+  --cert /private/fullchain.pem --key /private/privkey.pem
+```
+
+Open the loopback pairing screen on the computer. Scan one **pairing** QR per phone with its system camera. Keep these links private. Hide the pairing codes before presenting tickets. On the desk, press **Сканировать QR** (Scan QR) and grant camera access. The first valid ticket starts a check and stops the camera. Images stay on the device. Text input remains available. The website preview's DEMO codes are deliberately rejected.
+
+To check actual Pudge passes, follow sections 1–2 below and run the same HTTPS command **without** `--practice` using the same workshop database as the guest service. Start `guest.py` on the trusted computer. Present its paid QR to either phone. The HTTPS server exposes only the organizer desk. Keep guest checkout, pairing, database and both nodes private. The two bearer links are temporary and can be copied. Stop the server to revoke both. This is a supervised pilot, not a public ticketing service.
+
+### If the connection drops
+
+Hold entry. Each scan uses a fresh random attempt ID. SQLite commits the winning desk, ID and time together. The tab keeps the ticket digest and pending ID in session storage. The raw pass never needs to be stored by the desk. A refresh in that tab can recover the result. Closing the tab loses that context.
+
+**Уточнить результат** (Recover result) only reads the record. It never submits another admission. A blue **Проверка восстановлена** means this same check already succeeded. Confirm that the original guest is still waiting. **Гость уже вошёл** means a different check already admitted the guest. If no server confirmation arrives, keep the line paused for this pass. Use **Сканировать заново** (Rescan) on the same pass after checking connectivity. An in-flight first request may still win. Reconcile ambiguous cases with both volunteers.
+
+### Optional browser checks
+
+`node --test test_qr.cjs` uses the bundled [QR libraries](vendor/SOURCES.md) and synthetic pixels. For a full browser exercise use Node 22+, an installed `playwright-core`, and `CHROME_BIN` set to the Chromium executable. Run `node --test smoke.cjs` with ports 19341 and 19342 free. Set `PYTHON` if the command is not `python3`. This test uses two isolated browser contexts and a synthetic video stream. Verify real cameras and Wi-Fi with the [field checklist](PILOT.md).
+
 ## 1. Prepare the workshop
 
 Use Bash in Linux or Ubuntu on WSL, Python 3.9+ with SQLite, and curl. No pip packages are needed. From the directory containing the ZIP, extract into a new local directory. Run the remaining commands in the same shell.
@@ -17,10 +56,10 @@ cp .env.example .env
 set -a
 . ./.env
 set +a
-python3 -m unittest -v checkout_probe test_attendance
+python3 -m unittest -v checkout_probe test_attendance test_receipts test_phones test_rehearsal
 ```
 
-All four offline tests should pass. They use controlled invoice responses. The concurrency test holds both checks after reading the unused ticket and releases them to compete for the same database update.
+All 13 offline tests should pass. They use controlled invoice responses. The concurrency test holds both checks after reading the unused ticket and releases them to compete for the same database update.
 
 ## 2. Supply two Pudge Fiber nodes
 
