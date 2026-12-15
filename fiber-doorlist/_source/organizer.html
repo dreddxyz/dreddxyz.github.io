@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ticket check-in · Fiber Doorlist</title>
+  <link rel="stylesheet" href="/desk.css">
+  <link rel="stylesheet" href="/scanner.css">
+  <script src="/vendor/jsQR.js" defer></script>
+  <script src="/scanner.js" defer></script>
+  <script src="/desk.js" defer></script>
+</head>
+<body class="organizer">
+  <header><div class="bar">
+    <div class="brand"><i aria-hidden="true">F</i> Fiber <b>Doorlist</b></div>
+    <span class="network" id="network">Connecting…</span>
+  </div></header>
+  <main>
+    <div class="desk-title">
+      <div><p class="context" id="station">Organizer desk</p><h1>Ticket check-in</h1></div>
+      <div class="total">Checked in <strong id="attendance">—</strong></div>
+    </div>
+    <p class="intro">Scan the guest’s QR code or enter the pass code. A successful check admits one guest.</p>
+    <div class="desk">
+      <form>
+        <div id="scanner"></div>
+        <label for="code">Pass code</label>
+        <input id="code" name="code" required maxlength="128" autocomplete="off" autocapitalize="none"
+               spellcheck="false" placeholder="Paste a pass code">
+        <button type="submit" disabled>Check pass</button>
+      </form>
+      <section class="ticket" data-state="ready" role="status" aria-live="polite" aria-atomic="true">
+        <div class="ticket-head">Check-in result <span aria-hidden="true" class="barcode"></span></div>
+        <div class="ticket-body"><span id="mark" aria-hidden="true">···</span>
+          <h2 id="result">Ready to scan</h2>
+          <p id="info">Wait for confirmation before admitting the guest.</p>
+          <button type="button" id="recover" hidden>Recover result</button>
+          <button type="button" id="rescan" hidden>Rescan</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

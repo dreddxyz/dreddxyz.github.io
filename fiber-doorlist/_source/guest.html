@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guest pass · Fiber Doorlist</title>
+  <link rel="stylesheet" href="/desk.css">
+  <link rel="stylesheet" href="/guest.css">
+  <script src="/vendor/qrcode.js" defer></script>
+  <script src="/guest.js" defer></script>
+</head>
+<body>
+  <header><div class="bar"><div class="brand"><i aria-hidden="true">F</i> Fiber <b>Doorlist</b></div><span class="network">Pudge Testnet</span></div></header>
+  <main>
+    <p class="context">Guest pass</p>
+    <h1>Fiber workshop</h1>
+    <p class="intro">One pass per guest. After payment, show your code at the door.</p>
+    <div class="desk">
+      <section class="controls">
+        <h2 id="title">Reserve pass</h2>
+        <p id="help">A workshop seat costs 1 test CKB.</p>
+        <button id="action" disabled>Reserve pass</button>
+        <details id="external" hidden>
+          <summary>Pay with your own Fiber wallet</summary>
+          <label for="invoice">Pudge invoice</label>
+          <textarea id="invoice" rows="3" readonly></textarea>
+          <button class="secondary" id="copyInvoice">Copy invoice</button>
+        </details>
+        <p id="feedback" role="status"></p>
+      </section>
+      <section class="ticket" aria-label="Your pass">
+        <div class="ticket-head">Fiber Workshop <span>1 guest</span></div>
+        <div class="ticket-body" aria-live="polite">
+          <p class="caption">Pass status</p><h2 id="state">Not reserved</h2>
+          <p id="hint">Your code will appear after payment.</p>
+          <div id="pass" hidden>
+            <canvas id="pass-qr" hidden role="img" aria-label="Entry QR code"></canvas>
+            <label for="entry">Entry code</label>
+            <textarea id="entry" rows="2" readonly></textarea>
+            <button class="secondary" id="copyCode">Copy code</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
