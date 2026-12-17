@@ -30,7 +30,11 @@ DESCRIPTIONS = {
 }
 FEATURED = ("dreddxyz/predict-anywhere", "dreddxyz/wickcheck")
 STACK = json.loads((STUDIO / "project-stack.json").read_text(encoding="utf-8"))
-DEMOS = {"dreddxyz/wickcheck": HOME + "wickcheck/"}
+DEMOS = {
+    # Replay the radar intro even when the visitor has already seen it this session.
+    "dreddxyz/predict-anywhere": "https://predict-anywhere.pages.dev/#intro",
+    "dreddxyz/wickcheck": HOME + "wickcheck/",
+}
 
 
 def fetch(url):
@@ -97,13 +101,16 @@ def project(repo, featured, lang):
         return f'<li><a class="work-row" href="{url}">{image}<strong>{name}</strong><span>{desc}</span>{dot}<b aria-hidden="true">↗</b></a></li>'
     art = f'<img src="/studio/{name}.jpg" alt="" width="1140" height="690">'
     demo = ""
+    destination = url
+    cover_label = f"GitHub — {name}"
     if repo["demo"]:
         label = ("Открыть сайт" if ru else "Live site") if repo["demo"] == HOME else ("Демо" if ru else "Live demo")
-        demo = f'<a href="{escape(repo["demo"], quote=True)}">{label} <span aria-hidden="true">↗</span></a>'
-    destination = escape(repo["demo"], quote=True) if repo["demo"] else url
-    return f'''<article class="card"><a class="cover" href="{destination}" aria-label="{name}">{art}</a>
+        destination = escape(repo["demo"], quote=True)
+        cover_label = f"{label} — {name}"
+        demo = f'<a href="{destination}" aria-label="{cover_label}">{label} <span aria-hidden="true">↗</span></a>'
+    return f'''<article class="card"><a class="cover" href="{destination}" aria-label="{cover_label}">{art}</a>
 <div class="card-copy">{dot}<h3><a href="{url}">{name}</a></h3><p>{desc}</p>
-<div class="links"><a href="{url}">GitHub <span aria-hidden="true">↗</span></a>{demo}</div>
+<div class="links"><a href="{url}" aria-label="GitHub — {name}">GitHub <span aria-hidden="true">↗</span></a>{demo}</div>
 <details class="stack"><summary>{"Стек проекта" if ru else "Project stack"}</summary><p>{escape(STACK[repo["slug"]])}</p></details></div></article>'''
 
 
