@@ -52,11 +52,21 @@ class Pins(HTMLParser):
         if tag != "a":
             return
         attrs = dict(attrs)
-        event = json.loads(attrs.get("data-hydro-click") or "{}")
-        if event.get("payload", {}).get("target") == "PINNED_REPO":
-            path = attrs.get("href", "").lstrip("/")
-            if SLUG.fullmatch(path):
-                self.urls.append("https://github.com/" + path)
+        raw_event = attrs.get("data-hydro-click")
+        href = attrs.get("href")
+        if not raw_event or not href:
+            return
+        # A malformed tracking event on one link must not discard the other pins.
+        try:
+            event = json.loads(raw_event)
+        except json.JSONDecodeError:
+            return
+        payload = event.get("payload") if isinstance(event, dict) else None
+        if not isinstance(payload, dict) or payload.get("target") != "PINNED_REPO":
+            return
+        path = href.lstrip("/")
+        if SLUG.fullmatch(path):
+            self.urls.append("https://github.com/" + path)
 
 
 def load_data(config_only):
