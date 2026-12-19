@@ -69,25 +69,36 @@ class Pins(HTMLParser):
             self.urls.append("https://github.com/" + path)
 
 
-def load_data(config_only):
-    urls = json.loads((STUDIO / "pins.json").read_text(encoding="utf-8"))
-    if not config_only:
-        try:
-            parser = Pins()
-            parser.feed(fetch(PROFILE))
-            if not parser.urls:
-                raise ValueError("No explicitly pinned repositories found")
-            urls = parser.urls
-        except (OSError, ValueError) as error:
-            print(f"Using studio/pins.json ({error})", file=sys.stderr)
-    repos = []
+def project_slugs(urls):
+    slugs = []
     for url in dict.fromkeys(urls):
         uri = urlparse(url)
         slug = uri.path.strip("/")
         if uri.scheme != "https" or uri.netloc != "github.com" or not SLUG.fullmatch(slug):
             raise ValueError(f"Invalid repository URL: {url}")
-        if slug.lower() == "dreddxyz/dreddxyz.github.io":
-            continue
+        if slug.lower() != "dreddxyz/dreddxyz.github.io":
+            slugs.append(slug)
+    return slugs
+
+
+def load_data(config_only):
+    slugs = []
+    if not config_only:
+        try:
+            parser = Pins()
+            parser.feed(fetch(PROFILE))
+            slugs = project_slugs(parser.urls)
+            if not slugs:
+                raise ValueError("No usable pinned projects found")
+        except (OSError, ValueError) as error:
+            print(f"Using studio/pins.json ({error})", file=sys.stderr)
+    if not slugs:
+        urls = json.loads((STUDIO / "pins.json").read_text(encoding="utf-8"))
+        slugs = project_slugs(urls)
+        if not slugs:
+            raise ValueError("No usable projects in studio/pins.json")
+    repos = []
+    for slug in slugs:
         info = json.loads(fetch("https://api.github.com/repos/" + slug))
         demo = DEMOS.get(slug) or info.get("homepage") or ""
         if urlparse(demo).scheme != "https":

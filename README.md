@@ -13,8 +13,12 @@ The portfolio repository itself is excluded. The two featured stacks are stored 
 `studio/project-stack.json`. A visitor can
 browse the checked-in pages without JavaScript, an API token or a GitHub request.
 
-If GitHub's profile markup changes, edit the ordered repository URLs in
-[`studio/pins.json`](studio/pins.json). Run `python tools/build_profile.py --config`
-to use that order explicitly. Both modes need access to GitHub during regeneration.
-If metadata is unavailable, the build exits before rewriting the live pages.
+If the profile is unavailable or only the portfolio itself is pinned, the build
+falls back to the ordered URLs in [`studio/pins.json`](studio/pins.json).
+Run `python tools/build_profile.py --config` to use that list explicitly.
+Both modes fetch project metadata from GitHub. If the selected list has no usable
+projects or metadata is unavailable, the build stops before rewriting either page.
 Review and commit both generated HTML files to publish a refresh on GitHub Pages.
+
+Run `python -m unittest tools.test_build_profile` to check pin selection and demo
+links in both languages offline.

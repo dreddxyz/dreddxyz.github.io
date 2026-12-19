@@ -14,6 +14,11 @@ def metadata(url):
     })
 
 
+def pin(slug):
+    event = json.dumps({"payload": {"target": "PINNED_REPO"}})
+    return f"""<a href="/{slug}" data-hydro-click='{event}'></a>"""
+
+
 class PinsTest(unittest.TestCase):
     def test_bad_links_do_not_interrupt_profile_order(self):
         pinned = """data-hydro-click='{"payload":{"target":"PINNED_REPO"}}'"""
@@ -43,6 +48,35 @@ class PinsTest(unittest.TestCase):
             expected = profile.load_data(config_only=True)
             self.assertTrue(expected)
             self.assertEqual(profile.load_data(config_only=False), expected)
+
+    def test_only_portfolio_pin_restores_both_featured_demos(self):
+        def fetch(url):
+            return pin("DreddXYZ/dreddxyz.github.io") if url == profile.PROFILE else metadata(url)
+
+        with patch.object(profile, "fetch", side_effect=fetch), patch("sys.stderr"):
+            repos = profile.load_data(config_only=False)
+            self.assertEqual(repos, profile.load_data(config_only=True))
+        for lang in ("en", "ru"):
+            page = profile.render(lang, repos)
+            for demo in profile.DEMOS.values():
+                self.assertIn(f'href="{demo}"', page)
+
+    def test_portfolio_pin_does_not_replace_other_live_pins(self):
+        def fetch(url):
+            if url == profile.PROFILE:
+                return pin("dreddxyz/dreddxyz.github.io") + pin("dreddxyz/wickcheck")
+            return metadata(url)
+
+        with patch.object(profile, "fetch", side_effect=fetch):
+            repos = profile.load_data(config_only=False)
+        self.assertEqual([repo["slug"] for repo in repos], ["dreddxyz/wickcheck"])
+
+    def test_unusable_config_stops_the_build(self):
+        config = json.dumps(["https://github.com/dreddxyz/dreddxyz.github.io"])
+        with patch.object(profile.Path, "read_text", return_value=config), patch.object(profile, "fetch") as fetch:
+            with self.assertRaisesRegex(ValueError, "studio/pins.json"):
+                profile.load_data(config_only=True)
+            fetch.assert_not_called()
 
 
 class FeaturedLinksTest(unittest.TestCase):
