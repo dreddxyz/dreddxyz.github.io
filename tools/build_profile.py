@@ -7,13 +7,14 @@ from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
 from string import Template
-from urllib.parse import urlparse
+from urllib.parse import urlencode, urlparse
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 STUDIO = ROOT / "studio"
 PROFILE = "https://github.com/dreddxyz"
 HOME = "https://dreddxyz.github.io/"
+EMAIL = "dreddxyz@gmail.com"
 SLUG = re.compile(r"[A-Za-z0-9._-]+/[A-Za-z0-9._-]+")
 INTRO = {
     "en": "Pick a project. Try the demo, then explore the code.",
@@ -158,7 +159,14 @@ def render(lang, repos):
                   intro=escape(INTRO[lang], quote=True), linked=t("View projects","Смотреть проекты"),
                   featured=t("Featured Projects","Избранные проекты"), pinned=t("Pinned on GitHub","Закреплено в GitHub"),
                   cards="".join(project(repo, True, lang) for repo in featured), others=others,
-                  bottom=t("Get in touch","Связаться"), author=t("Artyom Gasretov","Артём Гасретов"))
+                  bottom=t("Get in touch","Связаться"), author=t("Artyom Gasretov","Артём Гасретов"),
+                  email=escape(EMAIL, quote=True),
+                  gmail=escape("https://mail.google.com/mail/?" + urlencode(dict(view="cm", fs=1, to=EMAIL))),
+                  compose=t("Write in Gmail", "Написать в Gmail"),
+                  mail_app=t("Open mail app", "Открыть в приложении"),
+                  copy=t("Copy email", "Скопировать"),
+                  copied=t("Email copied", "Адрес скопирован"),
+                  manual=t("Select and copy the address", "Скопируй адрес вручную"))
     return Template((STUDIO / "home.template").read_text(encoding="utf-8")).substitute(values)
 
 

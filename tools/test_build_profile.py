@@ -1,7 +1,9 @@
-"""Offline checks for GitHub pins and the links to featured projects."""
+"""Offline checks for GitHub pins, project links and contact options."""
 import json
 import unittest
+from html import unescape
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlparse
 
 from tools import build_profile as profile
 
@@ -77,6 +79,22 @@ class PinsTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "studio/pins.json"):
                 profile.load_data(config_only=True)
             fetch.assert_not_called()
+
+
+class ContactTest(unittest.TestCase):
+    def test_both_contact_links_use_the_visible_address(self):
+        for lang, label in (("en", "Copy email"), ("ru", "Скопировать")):
+            with self.subTest(lang=lang):
+                page = profile.render(lang, [])
+                link = page.split('class="email" href="', 1)[1].split('"', 1)[0]
+                compose = urlparse(unescape(link))
+                self.assertEqual((compose.scheme, compose.netloc), ("https", "mail.google.com"))
+                self.assertEqual(parse_qs(compose.query)["view"], ["cm"])
+                self.assertEqual(parse_qs(compose.query)["to"], ["dreddxyz@gmail.com"])
+                self.assertIn('id="email-address">dreddxyz@gmail.com</span>', page)
+                self.assertIn('href="mailto:dreddxyz@gmail.com"', page)
+                self.assertIn(f'>{label}</button>', page)
+                self.assertIn('src="/studio/contact.js"', page)
 
 
 class FeaturedLinksTest(unittest.TestCase):
