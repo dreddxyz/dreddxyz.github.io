@@ -20,5 +20,14 @@ Both modes fetch project metadata from GitHub. If the selected list has no usabl
 projects or metadata is unavailable, the build stops before rewriting either page.
 Review and commit both generated HTML files to publish a refresh on GitHub Pages.
 
-Run `python -m unittest tools.test_build_profile` to check pin selection and demo
-links in both languages offline.
+Run `python -m unittest tools.test_build_profile` to check pins, demos, contact
+links and link previews in both languages offline.
+
+## Link preview
+
+Both languages share [one preview image](studio/share-card.png). Each homepage
+provides its own title, description, image description and canonical URL.
+To refresh the image, open [the source layout](tools/share-card.html) in Chrome
+at 100% zoom and a device pixel ratio of 1. In DevTools, right-click the
+`<main>` element and choose **Capture node screenshot**. Save the 1200 × 630
+PNG as `studio/share-card.png`. The layout uses the site's local font and artwork.

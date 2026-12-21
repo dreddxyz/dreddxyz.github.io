@@ -2,9 +2,22 @@
 <html lang="$lang">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>dreddxyz — $role</title><meta name="description" content="$intro">
-  <meta name="theme-color" content="#141510"><meta property="og:title" content="dreddxyz — $role">
-  <meta property="og:description" content="$intro"><link rel="canonical" href="$url">
+  <title>$author — $role · dreddxyz</title>
+  <meta name="description" content="$description">
+  <meta name="theme-color" content="#141510">
+  <link rel="canonical" href="$url">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="$url">
+  <meta property="og:locale" content="$locale">
+  <meta property="og:title" content="$author — $role">
+  <meta property="og:description" content="$description">
+  <meta property="og:image" content="$card">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="$card_alt">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="$card">
+  <meta name="twitter:image:alt" content="$card_alt">
   <link rel="alternate" hreflang="en" href="https://dreddxyz.github.io/">
   <link rel="alternate" hreflang="ru" href="https://dreddxyz.github.io/ru/">
   <link rel="alternate" hreflang="x-default" href="https://dreddxyz.github.io/">

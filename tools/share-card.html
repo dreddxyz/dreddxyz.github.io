@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <title>Portfolio link preview</title>
+  <style>
+    @font-face { font-family: Inter; src: url("../fonts/Inter.woff2"); font-weight: 100 900 }
+    body { margin: 0; color: #f3f2e8; font-family: Inter, sans-serif }
+    main {
+      width: 1200px; height: 630px; box-sizing: border-box; padding: 66px 72px;
+      position: relative; overflow: hidden; display: flex; flex-direction: column;
+      justify-content: space-between;
+      background: radial-gradient(ellipse at 83% 30%, #2e311c, transparent 56%), #131410;
+    }
+    header, footer { display: flex; align-items: center }
+    header { gap: 14px; font-size: 30px; font-weight: 760; letter-spacing: -.06em }
+    header img { width: 47px; height: 47px }
+    h1 { margin: 0; font-size: 116px; letter-spacing: -.05em; line-height: .98; font-weight: 745 }
+    span { color: #efff16 }
+    p { margin: 23px 0 0; font-size: 39px; font-weight: 530; letter-spacing: -.04em }
+    footer { gap: 17px; color: #c3c4b8; font-size: 28px; font-weight: 520; letter-spacing: -.02em }
+    footer i { width: 7px; height: 7px; background: #efff16; transform: skewX(-15deg) }
+    .art { position: absolute; width: 660px; right: -24px; top: 94px }
+  </style>
+</head>
+<body>
+  <main>
+    <header><img src="../studio/mark.svg" alt="">dreddxyz</header>
+    <div>
+      <h1>Artyom<br>Gasretov<span>.</span></h1>
+      <p>Backend Developer</p>
+    </div>
+    <footer>Python <i></i> Node.js <i></i> SQL</footer>
+    <img class="art" src="../studio/relief.svg" alt="">
+  </main>
+</body>
+</html>

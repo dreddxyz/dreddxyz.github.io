@@ -1,7 +1,9 @@
-"""Offline checks for GitHub pins, project links and contact options."""
+"""Offline checks for GitHub pins, project links, contact options and link previews."""
 import json
+import struct
 import unittest
 from html import unescape
+from html.parser import HTMLParser
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlparse
 
@@ -79,6 +81,42 @@ class PinsTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "studio/pins.json"):
                 profile.load_data(config_only=True)
             fetch.assert_not_called()
+
+
+class PageMetadata(HTMLParser):
+    def __init__(self, html):
+        super().__init__()
+        self.tags = {}
+        self.feed(html)
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "meta" and "content" in attrs:
+            self.tags[attrs.get("property") or attrs.get("name")] = attrs["content"]
+
+
+class SharePreviewTest(unittest.TestCase):
+    def test_localized_previews_point_to_the_shipped_card(self):
+        card = "studio/share-card.png"
+        with (profile.ROOT / card).open("rb") as image:
+            self.assertEqual(image.read(8), b"\x89PNG\r\n\x1a\n")
+            image.seek(16)
+            self.assertEqual(struct.unpack(">II", image.read(8)), (1200, 630))
+
+        for lang, path, author in (("en", "", "Artyom Gasretov"), ("ru", "ru/", "Артём Гасретов")):
+            with self.subTest(lang=lang):
+                tags = PageMetadata(profile.render(lang, [])).tags
+                published = profile.ROOT / path / "index.html"
+                self.assertEqual(PageMetadata(published.read_text(encoding="utf-8")).tags, tags)
+                self.assertEqual(tags["og:url"], profile.HOME + path)
+                self.assertIn(author, tags["og:title"])
+                self.assertIn("резюме" if lang == "ru" else "résumé", tags["og:description"])
+                self.assertEqual(tags["twitter:card"], "summary_large_image")
+                self.assertEqual(tags["og:image"], profile.HOME + card)
+                self.assertEqual((tags["og:image:width"], tags["og:image:height"]), ("1200", "630"))
+                self.assertEqual(tags["twitter:image"], tags["og:image"])
+                self.assertEqual(tags["twitter:image:alt"], tags["og:image:alt"])
+                self.assertIn(author, tags["og:image:alt"])
 
 
 class ContactTest(unittest.TestCase):

@@ -151,7 +151,14 @@ def render(lang, repos):
         rows = "".join(project(repo, False, lang) for repo in remaining)
         others = f'<section class="other"><h2>{t("Other Works","Другие работы")}</h2><ul>{rows}</ul></section>'
     alt_lang = "en" if ru else "ru"
+    author = t("Artyom Gasretov", "Артём Гасретов")
     values = dict(lang=lang, url=HOME + ("ru/" if ru else ""), home="/ru/" if ru else "/",
+                  author=author, locale=t("en_US", "ru_RU"),
+                  description=t("Python, Node.js and SQL. Try the live demos, explore the code and download my résumé.",
+                                "Python, Node.js и SQL. Проекты с демо и исходным кодом, резюме и контакты."),
+                  card=HOME + "studio/share-card.png",
+                  card_alt=author + t(" — Backend Developer. Python, Node.js and SQL.",
+                                      " — бэкенд-разработчик. Python, Node.js и SQL."),
                   alternate="/" if ru else "/ru/", altlang=alt_lang, switch=alt_lang.upper(),
                   skip=t("Skip to content","К содержанию"), nav=t("Navigation","Навигация"), work=t("Projects","Проекты"),
                   resume=t("Résumé","Резюме"), pdf="/resume.pdf" if ru else "/resume-en.pdf",
@@ -159,7 +166,7 @@ def render(lang, repos):
                   intro=escape(INTRO[lang], quote=True), linked=t("View projects","Смотреть проекты"),
                   featured=t("Featured Projects","Избранные проекты"), pinned=t("Pinned on GitHub","Закреплено в GitHub"),
                   cards="".join(project(repo, True, lang) for repo in featured), others=others,
-                  bottom=t("Get in touch","Связаться"), author=t("Artyom Gasretov","Артём Гасретов"),
+                  bottom=t("Get in touch","Связаться"),
                   email=escape(EMAIL, quote=True),
                   gmail=escape("https://mail.google.com/mail/?" + urlencode(dict(view="cm", fs=1, to=EMAIL))),
                   compose=t("Write in Gmail", "Написать в Gmail"),
