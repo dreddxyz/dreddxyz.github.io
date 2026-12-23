@@ -1,0 +1,48 @@
+{
+  "dreddxyz/predict-anywhere": {
+    "name": "Predict Anywhere",
+    "media": "predict-anywhere",
+    "tech": "JavaScript · Chrome Extensions",
+    "en": "A Chrome extension matches a post on X to a prediction market. Check the price and preview a YES or NO order without leaving the feed.",
+    "ru": "Расширение для Chrome находит рынок прогнозов по тексту поста в X. Прямо в ленте можно выбрать YES или NO и проверить расчёт сделки.",
+    "caption": [
+      "Practice order with simulated funds.",
+      "Учебная сделка на демобалансе."
+    ]
+  },
+  "dreddxyz/wickcheck": {
+    "name": "WickCheck",
+    "media": "wickcheck",
+    "tech": "JavaScript · Cloudflare Workers",
+    "en": "Did the price really jump 5%? WickCheck compares the same minute across three pools. In this replay, only one hit the target and none held it at close.",
+    "ru": "Цена правда выросла на 5%? WickCheck сравнивает одну минуту в трёх пулах. В этом примере порога достиг один пул, а к закрытию свечи выше него не осталось ни одного.",
+    "caption": [
+      "WINSTON · Recorded market data",
+      "WINSTON · Сохранённые данные рынка"
+    ]
+  },
+  "dreddxyz/secure-vault": {
+    "name": "Secure Vault",
+    "media": "secure-vault",
+    "tech": "Solidity · Foundry",
+    "demo": "https://dreddxyz.github.io/secure-vault/#midpoint/4",
+    "en": "What unlocks when you top up a vault halfway through vesting? Replay two schedules and compare how much ETH is available immediately.",
+    "ru": "Сколько ETH можно снять сразу после пополнения в середине срока? Демо сравнивает два графика разблокировки на одних и тех же суммах.",
+    "caption": [
+      "Vault Replay · Simulated deposits",
+      "Vault Replay · Учебный пример пополнения"
+    ]
+  },
+  "fiber-doorlist": {
+    "name": "Fiber Doorlist",
+    "media": "fiber-doorlist",
+    "tech": "CKB Fiber",
+    "demo": "https://dreddxyz.github.io/fiber-doorlist/",
+    "en": "A paid invoice unlocks a ticket. Scan it twice and the second check shows the first entry time, keeping the guest count at one.",
+    "ru": "После оплаты гость получает билет. При повторном сканировании видим время первого входа, а в счётчике остаётся один гость.",
+    "caption": [
+      "Payment and repeat check-in on the Pudge testnet.",
+      "Оплата и повторная проверка в тестовой сети Pudge."
+    ]
+  }
+}

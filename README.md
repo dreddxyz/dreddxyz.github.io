@@ -5,12 +5,15 @@
 ## Refresh the portfolio
 
 Run `python tools/build_profile.py` with Python 3.10+ from the repository root.
-The build reads the explicitly pinned repositories in public profile order, fetches
-their descriptions and primary languages from GitHub, and renders both homepages.
-Predict Anywhere and WickCheck have featured demo screenshots. Remaining pins appear
-in Other Works in profile order, followed by the Fiber Doorlist demo hosted here.
-The portfolio repository itself is excluded. The two featured stacks are stored in
-`studio/project-stack.json`. A visitor can
+The build reads pinned repositories in public profile order. Only projects
+listed in [`studio/projects.json`](studio/projects.json) appear on the website.
+Predict Anywhere and WickCheck have featured demo screenshots. The remaining
+approved pins appear in Other Works, followed by Fiber Doorlist. Edit this file
+to change product names, technology
+labels, localized case descriptions and clip captions. Repository slugs still
+determine source URLs. Put matching silent MP4 files and WebP posters in
+`previews/demos/`. Clips load on demand and open directly without JavaScript.
+The two featured stacks are stored in `studio/project-stack.json`. A visitor can
 browse the checked-in pages without JavaScript, an API token or a GitHub request.
 
 If the profile is unavailable or only the portfolio itself is pinned, the build

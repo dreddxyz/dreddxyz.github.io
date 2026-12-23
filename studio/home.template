@@ -25,11 +25,12 @@
   <link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css"><script defer src="/studio/motion.js"></script>
   <script defer src="/studio/contact.js"></script>
+  <script defer src="/studio/preview.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">$skip</a>
 <header class="wrap mast"><a class="brand" href="$home"><img src="/studio/mark.svg" width="38" height="38" alt="">dreddxyz</a>
-<nav aria-label="$nav"><a href="#work">$work</a><a href="$pdf">$resume</a><a href="#contact">$contact</a><a class="switch" href="$alternate" hreflang="$altlang" lang="$altlang">$switch</a></nav></header>
+<nav aria-label="$nav"><a href="#work">$work</a><a href="#services">$services</a><a href="$pdf">$resume</a><a href="#contact">$contact</a><a class="switch" href="$alternate" hreflang="$altlang" lang="$altlang">$switch</a></nav></header>
 <main id="main">
 <section class="hero wrap" aria-labelledby="name">
   <div class="hero-copy"><p class="role"><i></i>$role</p><h1 id="name">Artyom Gasretov<span aria-hidden="true">.</span></h1>
@@ -37,7 +38,17 @@
   <div class="sculpture" aria-hidden="true"><div class="tilt"><img src="/studio/relief.svg" width="640" height="420" alt="" fetchpriority="high"></div></div>
 </section>
 <section class="wrap projects" id="work" aria-labelledby="featured"><div class="section-head"><h2 id="featured">$featured</h2><a class="pinned" href="https://github.com/dreddxyz"><i></i>$pinned <span aria-hidden="true">↗</span></a></div>
-<div class="cards">$cards</div>$others</section></main>
+<div class="cards">$cards</div>$others</section>
+<section class="wrap services" id="services" aria-labelledby="offer">
+  <div class="section-head"><h2 id="offer">$offer</h2><a class="quiet" href="https://t.me/dreddxyz">$discuss <span aria-hidden="true">↗</span></a></div>
+  <div class="service-list">$service_list</div>
+</section>
+</main>
+<dialog id="preview" aria-labelledby="video-title" aria-describedby="video-info">
+  <div class="preview-head"><h2 id="video-title"></h2><button type="button" aria-label="$close" autofocus>×</button></div>
+  <video controls playsinline muted preload="none" aria-labelledby="video-title"></video>
+  <div class="preview-foot"><p id="video-info"></p><a class="quiet" href="#">$open_video <span aria-hidden="true">↗</span></a></div>
+</dialog>
 <footer class="wrap" id="contact"><div>
   <p class="role" role="status">$bottom</p>
   <a class="email" href="$gmail" target="_blank" rel="noopener noreferrer" title="$compose" aria-label="$compose — $email"><span id="email-address">$email</span> <span aria-hidden="true">↗</span></a>

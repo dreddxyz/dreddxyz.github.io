@@ -142,10 +142,40 @@ class FeaturedLinksTest(unittest.TestCase):
 
         for lang, label in (("en", "Live demo"), ("ru", "Демо")):
             page = profile.render(lang, repos)
-            for name, demo in (("predict-anywhere", "https://predict-anywhere.pages.dev/#intro"),
-                               ("wickcheck", "https://dreddxyz.github.io/wickcheck/")):
+            for name, title, demo in (("predict-anywhere", "Predict Anywhere", "https://predict-anywhere.pages.dev/#intro"),
+                                      ("wickcheck", "WickCheck", "https://dreddxyz.github.io/wickcheck/")):
                 with self.subTest(lang=lang, project=name):
                     source = f"https://github.com/dreddxyz/{name}"
-                    self.assertEqual(page.count(f'href="{demo}" aria-label="{label} — {name}"'), 2)
-                    self.assertIn(f'href="{source}" aria-label="GitHub — {name}"', page)
-                    self.assertIn(f'<h3><a href="{source}">{name}</a></h3>', page)
+                    self.assertEqual(page.count(f'href="{demo}" aria-label="{label} — {title}"'), 2)
+                    self.assertIn(f'href="{source}" aria-label="GitHub — {title}"', page)
+                    self.assertIn(f'<h3><a href="{source}">{title}</a></h3>', page)
+                    self.assertIn(f'src="/studio/{name}.jpg"', page)
+
+    def test_curated_names_and_clips_survive_metadata_changes(self):
+        with patch.object(profile, "fetch", side_effect=metadata):
+            repos = profile.load_data(config_only=True)
+        for repo in repos:
+            repo.update(name="wrong-name", language="HTML", description="stale copy")
+        for lang, heading in (("en", "What I can build"), ("ru", "Чем могу помочь")):
+            page = profile.render(lang, repos)
+            self.assertNotIn("wrong-name", page)
+            self.assertNotIn("stale copy", page)
+            self.assertIn("Secure Vault", page)
+            self.assertIn("Solidity · Foundry", page)
+            self.assertIn(heading, page)
+            self.assertEqual(page.count("data-caption="), 4)
+            self.assertEqual(page.count('<dialog id="preview"'), 1)
+            for item in profile.PROJECTS.values():
+                media = "previews/demos/" + item["media"]
+                self.assertIn(f'href="/{media}.mp4"', page)
+                for ext in (".mp4", ".webp"):
+                    self.assertGreater((profile.ROOT / (media + ext)).stat().st_size, 1024)
+
+    def test_unreviewed_pins_are_not_published(self):
+        repo = dict(slug="org/extra", name="Unlisted project", language="Python",
+                    description="Unreviewed", url="https://github.com/org/extra")
+        for lang in ("en", "ru"):
+            page = profile.render(lang, [repo])
+            self.assertNotIn(repo["url"], page)
+            self.assertNotIn(repo["name"], page)
+            self.assertNotIn(repo["description"], page)

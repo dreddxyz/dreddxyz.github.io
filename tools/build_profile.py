@@ -17,18 +17,22 @@ HOME = "https://dreddxyz.github.io/"
 EMAIL = "dreddxyz@gmail.com"
 SLUG = re.compile(r"[A-Za-z0-9._-]+/[A-Za-z0-9._-]+")
 INTRO = {
-    "en": "Pick a project. Try the demo, then explore the code.",
-    "ru": "Выбери проект, попробуй демо и загляни в код.",
+    "en": "I build APIs, Telegram bots and browser extensions that take repetitive work off your hands.",
+    "ru": "Разрабатываю API, Telegram-ботов и расширения для браузера. Автоматизирую то, что приходится делать вручную.",
 }
-# These translations correspond to the exact descriptions in the public repositories.
-DESCRIPTIONS = {
-    "Find prediction markets alongside public posts on X and preview Jupiter orders on Solana.":
-        "Находит рынки прогнозов по постам в X и показывает предварительный расчёт ордера Jupiter в сети Solana.",
-    "A secure ETH vault smart contract built with Solidity and Foundry.":
-        "Смарт-контракт хранилища ETH на Solidity с тестами на Foundry.",
-    "Replay Solana price spikes across DEX pools with source-backed charts.":
-        "Воспроизводит скачки цен в DEX-пулах Solana на графиках с проверяемыми источниками.",
+SERVICES = {
+    "en": [
+        ("APIs & integrations", "Send orders from a website to your CRM and keep payment updates in sync, even if a notification arrives twice."),
+        ("Telegram bots", "Collect requests, check availability and notify your team when a customer needs a reply."),
+        ("Browser extensions", "Add a price check or a one-click export to the page your team already uses."),
+    ],
+    "ru": [
+        ("API и интеграции", "Передам заявки с сайта в CRM и настрою обновление статуса оплаты без дублей при повторных уведомлениях."),
+        ("Telegram-боты", "Соберу бота, который принимает заявки, проверяет свободные места и передаёт вопросы менеджеру."),
+        ("Расширения браузера", "Добавлю проверку цены или выгрузку данных в таблицу в один клик прямо на рабочей странице."),
+    ],
 }
+PROJECTS = json.loads((STUDIO / "projects.json").read_text(encoding="utf-8"))
 FEATURED = ("dreddxyz/predict-anywhere", "dreddxyz/wickcheck")
 STACK = json.loads((STUDIO / "project-stack.json").read_text(encoding="utf-8"))
 DEMOS = {
@@ -109,19 +113,42 @@ def load_data(config_only):
     return repos
 
 
+def preview_link(info, name, lang, thumb=False):
+    ru = lang == "ru"
+    media = "/previews/demos/" + info["media"]
+    label = "Смотреть видео" if ru else "Watch video"
+    caption = escape(info["caption"][int(ru)])
+    if thumb:
+        content = f'<img src="{media}.webp" width="1280" height="720" loading="lazy" alt="">'
+        content += '<span class="play" aria-hidden="true"></span>'
+    else:
+        content = f'<span class="play" aria-hidden="true"></span>{label}'
+    return (f'<a class="{"thumb" if thumb else "watch"}" href="{media}.mp4" '
+            f'data-title="{name}" data-caption="{caption}" aria-label="{label} — {name}">{content}</a>')
+
+
 def project(repo, featured, lang):
     ru = lang == "ru"
-    name, url, language = [escape(repo[k], quote=True) for k in ("name", "url", "language")]
-    description = repo["description"]
-    if ru:
-        description = DESCRIPTIONS.get(description, description)
-    desc = escape(description)
+    slug = repo["slug"]
+    info = PROJECTS.get(slug)
+    if info:
+        name = escape(info.get(f"name_{lang}", info["name"]))
+        language = escape(info["tech"])
+        desc = escape(info[lang])
+    else:
+        name, language, desc = (escape(repo[k]) for k in ("name", "language", "description"))
+    url = escape(repo.get("url", ""))
     dot = f'<span class="lang"><i></i>{language}</span>' if language else ""
     if not featured:
-        thumb = {"dreddxyz/secure-vault":"secure-vault", "fiber-doorlist":"fiber-doorlist"}.get(repo["slug"])
-        image = f'<img src="/studio/{thumb}.jpg" width="1140" height="690" loading="lazy" alt="">' if thumb else ""
-        return f'<li><a class="work-row" href="{url}">{image}<strong>{name}</strong><span>{desc}</span>{dot}<b aria-hidden="true">↗</b></a></li>'
-    art = f'<img src="/studio/{name}.jpg" alt="" width="1140" height="690">'
+        image = preview_link(info, name, lang, thumb=True) if info else ""
+        demo = escape(info.get("demo", "")) if info else ""
+        if demo or url:
+            target = f'<a class="work-link" href="{demo or url}">{name} <span aria-hidden="true">↗</span></a>'
+        else:
+            target = name
+        source = f'<a class="source" href="{url}" aria-label="GitHub — {name}">GitHub ↗</a>' if url and demo else ""
+        return f'<li class="work-row">{image}<div><h3>{target}</h3>{dot}</div><p>{desc}</p>{source}</li>'
+    art = f'<img src="/studio/{info["media"]}.jpg" alt="" width="1140" height="690" loading="lazy">'
     demo = ""
     destination = url
     cover_label = f"GitHub — {name}"
@@ -132,7 +159,7 @@ def project(repo, featured, lang):
         demo = f'<a href="{destination}" aria-label="{cover_label}">{label} <span aria-hidden="true">↗</span></a>'
     return f'''<article class="card"><a class="cover" href="{destination}" aria-label="{cover_label}">{art}</a>
 <div class="card-copy">{dot}<h3><a href="{url}">{name}</a></h3><p>{desc}</p>
-<div class="links"><a href="{url}" aria-label="GitHub — {name}">GitHub <span aria-hidden="true">↗</span></a>{demo}</div>
+<div class="links">{preview_link(info, name, lang)}{demo}<a href="{url}" aria-label="GitHub — {name}">GitHub <span aria-hidden="true">↗</span></a></div>
 <details class="stack"><summary>{"Стек проекта" if ru else "Project stack"}</summary><p>{escape(STACK[repo["slug"]])}</p></details></div></article>'''
 
 
@@ -143,10 +170,9 @@ def render(lang, repos):
     others = ""
     by_slug = {repo["slug"]:repo for repo in repos}
     featured = [by_slug[slug] for slug in FEATURED if slug in by_slug]
-    remaining = [repo for repo in repos if repo["slug"] not in FEATURED]
-    remaining.append(dict(slug="fiber-doorlist", name="Fiber Doorlist", url=HOME+"fiber-doorlist/",
-                          language="CKB Fiber", description=t("Issue a workshop pass after a Fiber invoice is paid. A repeat scan shows when the guest first entered.",
-                          "После оплаты счёта Fiber гость получает билет. При повторном сканировании видно время первого входа.")))
+    # A GitHub pin alone is not consent to publish a new project here.
+    remaining = [repo for repo in repos if repo["slug"] in PROJECTS and repo["slug"] not in FEATURED]
+    remaining.append(dict(slug="fiber-doorlist", url=PROFILE+"/dreddxyz.github.io/tree/main/fiber-doorlist"))
     if remaining:
         rows = "".join(project(repo, False, lang) for repo in remaining)
         others = f'<section class="other"><h2>{t("Other Works","Другие работы")}</h2><ul>{rows}</ul></section>'
@@ -163,6 +189,12 @@ def render(lang, repos):
                   skip=t("Skip to content","К содержанию"), nav=t("Navigation","Навигация"), work=t("Projects","Проекты"),
                   resume=t("Résumé","Резюме"), pdf="/resume.pdf" if ru else "/resume-en.pdf",
                   contact=t("Contact","Контакты"), role="Backend Developer",
+                  services=t("Services", "Услуги"), offer=t("What I can build", "Чем могу помочь"),
+                  discuss=t("Discuss a project on Telegram", "Обсудить проект в Telegram"),
+                  service_list="".join(
+                      f'<article><h3>{escape(title)}</h3><p>{escape(body)}</p></article>'
+                      for title, body in SERVICES[lang]),
+                  close=t("Close video", "Закрыть видео"), open_video=t("Open MP4", "Открыть MP4"),
                   intro=escape(INTRO[lang], quote=True), linked=t("View projects","Смотреть проекты"),
                   featured=t("Featured Projects","Избранные проекты"), pinned=t("Pinned on GitHub","Закреплено в GitHub"),
                   cards="".join(project(repo, True, lang) for repo in featured), others=others,
