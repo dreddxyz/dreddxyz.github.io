@@ -92,8 +92,19 @@ def scan(db, code, attempt_id=None, desk="local", *, lookup=None):
     payment_hash, admitted_at = row
     if admitted_at:
         return resolve(db, digest, attempt_id, desk)
-    result = (lookup or read_invoice)(payment_hash)
+    # Another scan can commit while this desk waits for the merchant.
+    # A slow or failed lookup must not override that admission.
+    try:
+        result = (lookup or read_invoice)(payment_hash)
+    except OSError:
+        receipt = resolve(db, digest, attempt_id, desk)
+        if receipt["decision"] == "unconfirmed":
+            raise
+        return receipt
     if result["status"] != "Paid":
+        receipt = resolve(db, digest, attempt_id, desk)
+        if receipt["decision"] != "unconfirmed":
+            return receipt
         return {"decision": "denied", "message": "Payment not confirmed",
                 "invoice_status": result["status"]}
     # Keep the network call outside the write transaction. Commit the winner

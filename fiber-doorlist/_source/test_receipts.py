@@ -40,6 +40,40 @@ class ReceiptTests(unittest.TestCase):
             self.assertEqual(self.db.execute("SELECT admitted_at FROM tickets WHERE payment_hash='second'").fetchone(), (None,))
             self.assertEqual(doorlist.scan(self.db, "second", "2" * 32, "B")["decision"], "admitted")
 
+    def admit_at_a(self):
+        # Commit on another connection while the first lookup is in flight.
+        with closing(doorlist.open_tickets()) as other:
+            winner = doorlist.scan(other, "first", self.attempt, "A", lookup=lambda _: {"status": "Paid"})
+        self.assertEqual(winner["decision"], "admitted")
+        self.entry_time = winner["admitted_at"]
+
+    def test_stale_open_cannot_override_entry_at_another_desk(self):
+        def delayed_lookup(_):
+            self.admit_at_a()
+            return {"status": "Open"}
+
+        result = doorlist.scan(self.db, "first", "2" * 32, "B", lookup=delayed_lookup)
+        self.assertEqual(result["decision"], "already_entered")
+        self.assertEqual(result["desk"], "A")
+        self.assertEqual(result["admitted_at"], self.entry_time)
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM receipts").fetchone()[0], 1)
+
+    def test_timeout_recovers_a_concurrent_retry_of_the_same_attempt(self):
+        def delayed_lookup(_):
+            self.admit_at_a()
+            raise TimeoutError("Lost invoice response")
+
+        result = doorlist.scan(self.db, "first", self.attempt, "A", lookup=delayed_lookup)
+        self.assertEqual(result["decision"], "recovered")
+        self.assertEqual(result["admitted_at"], self.entry_time)
+
+    def test_timeout_without_admission_still_fails(self):
+        with patch.object(doorlist, "read_invoice", side_effect=TimeoutError):
+            with self.assertRaises(TimeoutError):
+                doorlist.scan(self.db, "first", self.attempt, "A")
+        status = doorlist.resolve(self.db, doorlist.pass_digest("first"), self.attempt, "A")
+        self.assertEqual(status["decision"], "unconfirmed")
+
     def test_only_the_original_check_can_recover_without_rpc(self):
         with patch.object(doorlist, "read_invoice", return_value={"status": "Paid"}):
             result = doorlist.scan(self.db, "first", self.attempt, "A")

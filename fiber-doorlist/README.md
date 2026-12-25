@@ -26,3 +26,15 @@ The [registration-period snapshot](https://github.com/dreddxyz/dreddxyz.github.i
 After **Simulate payment**, select **Simulate lost reply** on Desk A. Switch to Desk B and check the same pass. It will show the original entry and count one guest. Switch back to Desk A and choose **Recover result** to see its confirmation without counting a second guest. Refreshing the tab preserves a pending reply.
 
 These desks share browser state for the walkthrough. The preview QR is marked as a demo and cannot open a real door.
+
+## Verify simultaneous scans
+
+In the [recorded Pudge testnet run](testnet-concurrent-en.json), two volunteers checked the same paid pass. One received `admitted`, the other received `already_entered`, and both saw the same timestamp. Final attendance was one.
+
+To reproduce the race locally, open [the source folder](_source/) or extract the [source ZIP](fiber-doorlist-judges-source.zip). Run the following in that directory with Python 3.9+.
+
+```sh
+python -m unittest -v test_attendance test_receipts
+```
+
+These tests use separate SQLite connections and simulated invoice responses. They also cover a delayed payment status and a timeout while another scan records entry. No wallet or Fiber node is required.

@@ -59,7 +59,9 @@ set +a
 python3 -m unittest -v checkout_probe test_attendance test_receipts test_phones test_rehearsal
 ```
 
-All 13 offline tests should pass. They use controlled invoice responses. The concurrency test holds both checks after reading the unused ticket and releases them to compete for the same database update.
+All 16 offline tests should pass. They use controlled invoice responses. The concurrency test holds both checks after reading the unused ticket and releases them to compete for the same database update.
+
+The receipt tests also simulate a slow merchant. If another scan records entry while a desk waits for payment status, a late `Open` response or a network timeout now returns the original check-in time. Only the winning desk with the same attempt ID sees **Check-in recovered**. A different desk sees **Already checked in**. Without a recorded admission, a timeout still leaves the pass unconfirmed.
 
 ## 2. Supply two Pudge Fiber nodes
 
