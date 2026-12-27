@@ -16,11 +16,13 @@ determine source URLs. Put matching silent MP4 files and WebP posters in
 The two featured stacks are stored in `studio/project-stack.json`. A visitor can
 browse the checked-in pages without JavaScript, an API token or a GitHub request.
 
-If the profile is unavailable or only the portfolio itself is pinned, the build
-falls back to the ordered URLs in [`studio/pins.json`](studio/pins.json).
+If the profile is unavailable or none of its pins are in the public project list,
+the build falls back to the ordered URLs in [`studio/pins.json`](studio/pins.json).
+Both paths ignore unlisted repositories before fetching metadata and treat
+different capitalizations of the same GitHub repository as one project.
 Run `python tools/build_profile.py --config` to use that list explicitly.
-Both modes fetch project metadata from GitHub. If the selected list has no usable
-projects or metadata is unavailable, the build stops before rewriting either page.
+If the fallback list has no approved projects or metadata is unavailable,
+the build stops before rewriting either page.
 Review and commit both generated HTML files to publish a refresh on GitHub Pages.
 
 Run `python -m unittest tools.test_build_profile` to check pins, demos, contact

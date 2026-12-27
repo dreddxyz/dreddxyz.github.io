@@ -4,7 +4,7 @@ import struct
 import unittest
 from html import unescape
 from html.parser import HTMLParser
-from unittest.mock import patch
+from unittest.mock import call, patch
 from urllib.parse import parse_qs, urlparse
 
 from tools import build_profile as profile
@@ -53,17 +53,23 @@ class PinsTest(unittest.TestCase):
             self.assertTrue(expected)
             self.assertEqual(profile.load_data(config_only=False), expected)
 
-    def test_only_portfolio_pin_restores_both_featured_demos(self):
-        def fetch(url):
-            return pin("DreddXYZ/dreddxyz.github.io") if url == profile.PROFILE else metadata(url)
+    def test_only_portfolio_or_unlisted_pins_restore_both_featured_demos(self):
+        for slug in ("DreddXYZ/dreddxyz.github.io", "org/extra"):
+            def fetch(url):
+                return pin(slug) if url == profile.PROFILE else metadata(url)
 
-        with patch.object(profile, "fetch", side_effect=fetch), patch("sys.stderr"):
-            repos = profile.load_data(config_only=False)
-            self.assertEqual(repos, profile.load_data(config_only=True))
-        for lang in ("en", "ru"):
-            page = profile.render(lang, repos)
-            for demo in profile.DEMOS.values():
-                self.assertIn(f'href="{demo}"', page)
+            with (
+                self.subTest(slug=slug),
+                patch.object(profile, "fetch", side_effect=fetch) as requests,
+                patch("sys.stderr"),
+            ):
+                repos = profile.load_data(config_only=False)
+                self.assertEqual(repos, profile.load_data(config_only=True))
+                self.assertNotIn(call("https://api.github.com/repos/" + slug), requests.call_args_list)
+                for lang in ("en", "ru"):
+                    page = profile.render(lang, repos)
+                    for demo in profile.DEMOS.values():
+                        self.assertIn(f'href="{demo}"', page)
 
     def test_portfolio_pin_does_not_replace_other_live_pins(self):
         def fetch(url):
@@ -75,9 +81,26 @@ class PinsTest(unittest.TestCase):
             repos = profile.load_data(config_only=False)
         self.assertEqual([repo["slug"] for repo in repos], ["dreddxyz/wickcheck"])
 
+    def test_mixed_pins_fetch_each_approved_project_once_in_profile_order(self):
+        pins = ("DreddXYZ/WickCheck", "org/extra", "dreddxyz/secure-vault", "dreddxyz/wickcheck")
+
+        def fetch(url):
+            return "".join(map(pin, pins)) if url == profile.PROFILE else metadata(url)
+
+        with patch.object(profile, "fetch", side_effect=fetch) as requests:
+            repos = profile.load_data(config_only=False)
+        expected = ["dreddxyz/wickcheck", "dreddxyz/secure-vault"]
+        self.assertEqual([repo["slug"] for repo in repos], expected)
+        self.assertEqual(requests.call_args_list, [call(profile.PROFILE)] + [
+            call("https://api.github.com/repos/" + slug) for slug in expected
+        ])
+
     def test_unusable_config_stops_the_build(self):
-        config = json.dumps(["https://github.com/dreddxyz/dreddxyz.github.io"])
-        with patch.object(profile.Path, "read_text", return_value=config), patch.object(profile, "fetch") as fetch:
+        config = json.dumps(["https://github.com/dreddxyz/dreddxyz.github.io", "https://github.com/org/extra"])
+        with (
+            patch.object(profile.Path, "read_text", return_value=config),
+            patch.object(profile, "fetch", side_effect=metadata) as fetch,
+        ):
             with self.assertRaisesRegex(ValueError, "studio/pins.json"):
                 profile.load_data(config_only=True)
             fetch.assert_not_called()

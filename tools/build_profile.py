@@ -75,14 +75,17 @@ class Pins(HTMLParser):
 
 
 def project_slugs(urls):
+    # Only projects that can be rendered should count toward a usable pin list.
+    approved = {name.lower(): name for name in PROJECTS}
     slugs = []
-    for url in dict.fromkeys(urls):
+    for url in urls:
         uri = urlparse(url)
         slug = uri.path.strip("/")
         if uri.scheme != "https" or uri.netloc != "github.com" or not SLUG.fullmatch(slug):
             raise ValueError(f"Invalid repository URL: {url}")
-        if slug.lower() != "dreddxyz/dreddxyz.github.io":
-            slugs.append(slug)
+        canonical = approved.get(slug.lower())
+        if canonical and canonical not in slugs:
+            slugs.append(canonical)
     return slugs
 
 
