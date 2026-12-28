@@ -133,6 +133,7 @@ def preview_link(info, name, lang, thumb=False):
 def project(repo, featured, lang):
     ru = lang == "ru"
     slug = repo["slug"]
+    anchor = escape(slug.rsplit("/", 1)[-1])
     info = PROJECTS.get(slug)
     if info:
         name = escape(info.get(f"name_{lang}", info["name"]))
@@ -150,7 +151,7 @@ def project(repo, featured, lang):
         else:
             target = name
         source = f'<a class="source" href="{url}" aria-label="GitHub — {name}">GitHub ↗</a>' if url and demo else ""
-        return f'<li class="work-row">{image}<div><h3>{target}</h3>{dot}</div><p>{desc}</p>{source}</li>'
+        return f'<li class="work-row" id="{anchor}">{image}<div><h3>{target}</h3>{dot}</div><p>{desc}</p>{source}</li>'
     art = f'<img src="/studio/{info["media"]}.jpg" alt="" width="1140" height="690" loading="lazy">'
     demo = ""
     destination = url
@@ -160,7 +161,7 @@ def project(repo, featured, lang):
         destination = escape(repo["demo"], quote=True)
         cover_label = f"{label} — {name}"
         demo = f'<a href="{destination}" aria-label="{cover_label}">{label} <span aria-hidden="true">↗</span></a>'
-    return f'''<article class="card"><a class="cover" href="{destination}" aria-label="{cover_label}">{art}</a>
+    return f'''<article class="card" id="{anchor}"><a class="cover" href="{destination}" aria-label="{cover_label}">{art}</a>
 <div class="card-copy">{dot}<h3><a href="{url}">{name}</a></h3><p>{desc}</p>
 <div class="links">{preview_link(info, name, lang)}{demo}<a href="{url}" aria-label="GitHub — {name}">GitHub <span aria-hidden="true">↗</span></a></div>
 <details class="stack"><summary>{"Стек проекта" if ru else "Project stack"}</summary><p>{escape(STACK[repo["slug"]])}</p></details></div></article>'''

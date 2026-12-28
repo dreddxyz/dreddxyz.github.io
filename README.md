@@ -2,6 +2,17 @@
 
 [Portfolio and contact details (English)](https://dreddxyz.github.io/) · [Портфолио и контакты (русский)](https://dreddxyz.github.io/ru/)
 
+## Share a project
+
+These links scroll to the project and highlight it, even with JavaScript disabled.
+
+| Project | English | Русский |
+| --- | --- | --- |
+| Predict Anywhere | [EN](https://dreddxyz.github.io/#predict-anywhere) | [RU](https://dreddxyz.github.io/ru/#predict-anywhere) |
+| WickCheck | [EN](https://dreddxyz.github.io/#wickcheck) | [RU](https://dreddxyz.github.io/ru/#wickcheck) |
+| Secure Vault | [EN](https://dreddxyz.github.io/#secure-vault) | [RU](https://dreddxyz.github.io/ru/#secure-vault) |
+| Fiber Doorlist | [EN](https://dreddxyz.github.io/#fiber-doorlist) | [RU](https://dreddxyz.github.io/ru/#fiber-doorlist) |
+
 ## Refresh the portfolio
 
 Run `python tools/build_profile.py` with Python 3.10+ from the repository root.

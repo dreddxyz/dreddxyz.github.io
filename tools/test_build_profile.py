@@ -159,6 +159,19 @@ class ContactTest(unittest.TestCase):
 
 
 class FeaturedLinksTest(unittest.TestCase):
+    def test_project_links_work_on_both_generated_and_published_pages(self):
+        with patch.object(profile, "fetch", side_effect=metadata):
+            repos = profile.load_data(config_only=True)
+        for lang, path in (("en", "index.html"), ("ru", "ru/index.html")):
+            pages = {
+                "generated": profile.render(lang, repos),
+                "published": (profile.ROOT / path).read_text(encoding="utf-8"),
+            }
+            for source, page in pages.items():
+                for anchor in ("predict-anywhere", "wickcheck", "secure-vault", "fiber-doorlist"):
+                    with self.subTest(lang=lang, source=source, anchor=anchor):
+                        self.assertEqual(page.count(f'id="{anchor}"'), 1)
+
     def test_demo_and_source_links_stay_distinct_in_both_languages(self):
         with patch.object(profile, "fetch", side_effect=metadata):
             repos = profile.load_data(config_only=True)
